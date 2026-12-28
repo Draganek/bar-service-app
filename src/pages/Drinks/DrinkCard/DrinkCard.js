@@ -1,98 +1,259 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import "./DrinkCard.module.css";
+import { getDrinkImageUrl } from "../../../helpers/cloudinary";
+import axios from "../../../axios";
+import { objectToArrayWithId } from "../../../helpers/objects";
+import useAuth from "../../../hooks/useAuth";
+import ModalNotificationButton from "../../../components/ModalNotificationButton/ModalNotificationButton";
+import ModalNotification from "../../../components/ModalNotification/ModalNotification";
+import TokenNotification from "../../../components/TokenNotification/TokenNotification";
+import styles from "./DrinkCard.module.css";
 
-export default function DrinkCard({ drink, link, style }) {
+export default function DrinkCard({ drink, link, style, activeBill }) {
+  const [auth] = useAuth();
+  const canViewAmounts = Boolean(auth && Number(auth.perm) > 0);
+  const [quantity, setQuantity] = useState("1");
+  const [toastActive, setToastActive] = useState(false);
+  const [tokenInactive, setTokenInactive] = useState(false);
+
+  const handleAddToBill = async () => {
+    try {
+      const billsResponse = await axios.get("/bills.json");
+      const currentActiveBill = objectToArrayWithId(
+        billsResponse.data || {}
+      ).find(
+        (bill) =>
+          String(bill.status) === "1" && bill.user_id === auth.userId
+      );
+
+      if (!currentActiveBill) {
+        setToastActive({
+          message: "Nie masz aktywnego rachunku.",
+          tittle: "Błąd",
+          closeButtonColor: "primary",
+          closeButtonMessage: "Rozumiem",
+          tittleColor: "danger",
+        });
+        return;
+      }
+
+      await axios.post(
+        `/bills/${currentActiveBill.id}/items.json?auth=${auth.token}`,
+        {
+          name: drink.name,
+          price: drink.price,
+          quantity,
+          status: "3",
+          drinkId: drink.id,
+          user: auth.userId,
+        }
+      );
+      setToastActive({
+        message: "Pomyślnie dodano drinka do rachunku!",
+        tittle: "Gratulacje",
+        closeButtonColor: "primary",
+        closeButtonMessage: "Świetnie",
+        tittleColor: "success",
+      });
+    } catch (error) {
+      if (error.response && error.response.status === 401) {
+        setTokenInactive(true);
+      } else {
+        setToastActive({
+          message: error.message || "Nie udało się zamówić drinka.",
+          tittle: "Błąd",
+          closeButtonColor: "primary",
+          closeButtonMessage: "Rozumiem",
+          tittleColor: "danger",
+        });
+      }
+    }
+  };
+
+  const renderIngredientGroup = (label, items, unit) => {
+    const ingredients = (items || []).filter((item) => item && item.name);
+
+    if (ingredients.length === 0) {
+      return null;
+    }
+
+    return (
+      <div className={styles.ingredientGroup}>
+        <div className={styles.ingredientLabel}>{label}</div>
+        <div className={styles.ingredientList}>
+          {ingredients.map((item, index) => (
+            <span
+              className={styles.ingredientChip}
+              key={`${item.name}-${index}`}
+            >
+              <span>{item.name}</span>
+              {canViewAmounts && Number(item.ml) > 0 && (
+                <span className={styles.ingredientAmount}>
+                  {item.ml} {unit}
+                </span>
+              )}
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="card d-flex flex-column h-100">
-      <figure className="position-relative card-header" style={{ padding: "0" }}>
-        <img
-          src={drink.image}
-          className="card-img-top"
-          alt={drink.name}
-          style={{
-            width: "100%",
-            height: "13rem",
-            objectFit: "cover",
-          }}
-        />
-        <figcaption>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            fill="currentColor"
-            className="bi bi-star"
-            viewBox="0 2 18 16"
+    <>
+      <div className={`card d-flex flex-column h-100 ${styles.drinkCard}`}>
+        <figure className={styles.imageWrap}>
+          <img
+            src={getDrinkImageUrl(drink)}
+            className={styles.drinkImage}
+            alt={drink.name}
+          />
+          <div className={styles.imageShade} aria-hidden="true" />
+          <figcaption className={styles.ratingBadge}>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 2 18 16"
+              aria-hidden="true"
+            >
+              <path
+                d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.565.565 0 0 0-.163-.505L1.71 6.745l4.052-.576a.525.525 0 0 0 .393-.288L8 2.223l1.847 3.658a.525.525 0 0 0 .393.288l4.052.575-2.906 2.77a.565.565 0 0 0-.163.506l.694 3.957-3.686-1.894a.503.503 0 0 0-.461 0z"
+                fill="currentColor"
+              />
+            </svg>
+            <span><strong>{drink.rating ? drink.rating : "-"}</strong>/10</span>
+          </figcaption>
+          <figcaption
+            className={styles.priceBadge}
+            aria-label={`Cena: ${drink.price} zł`}
           >
-            <path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.565.565 0 0 0-.163-.505L1.71 6.745l4.052-.576a.525.525 0 0 0 .393-.288L8 2.223l1.847 3.658a.525.525 0 0 0 .393.288l4.052.575-2.906 2.77a.565.565 0 0 0-.163.506l.694 3.957-3.686-1.894a.503.503 0 0 0-.461 0z" />
-          </svg>
-          {drink.rating ? drink.rating : "-"}/10
-        </figcaption>
-      </figure>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle
+                cx="8"
+                cy="8"
+                r="6.25"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+              />
+              <path
+                d="M10.3 5.8c-.4-.4-1-.6-1.8-.6-1.1 0-1.9.5-1.9 1.3 0 1.9 3.8 1 3.8 3 0 .8-.9 1.5-2.1 1.5-.9 0-1.6-.3-2.1-.8M8.2 4.2v7.6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span>{drink.price} zł</span>
+          </figcaption>
+          <h3 className={styles.imageTitle}>{drink.name}</h3>
+        </figure>
 
-      <h6 className="card-header text-center" style={{ padding: "0.5rem" }}>
-        {drink.name}
-      </h6>
+        <div className={`card-body flex-grow-1 ${styles.cardBody}`}>
+          <div className={`${styles.detail} ${styles.typeRow}`}>
+            <span className={styles.detailLabel}>Rodzaj</span>
+            <span className={styles.typeBadge}>{drink.type}</span>
+          </div>
 
-      <div className="card-body flex-grow-1" style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
-        {drink.alcohols?.length > 0 && (
-          <span className="card-text">
-            <b>Alkohole: </b>
-            {drink.alcohols.map((alcohol, index) => (
-              <React.Fragment key={index}>
-                <span>{alcohol.name}</span>
-                {index !== drink.alcohols.length - 1 && <span>, </span>}
-              </React.Fragment>
-            ))}
-            <br />
-          </span>
-        )}
+          {renderIngredientGroup("Alkohole", drink.alcohols, "ml")}
+          {renderIngredientGroup("Napoje", drink.fillers, "ml")}
+          {renderIngredientGroup("Dodatki", drink.accessories, "szt.")}
+        </div>
 
-        {drink.fillers?.length > 0 && (
-          <span className="card-text">
-            <b>Napoje: </b>
-            {drink.fillers.map((filler, index) => (
-              <React.Fragment key={index}>
-                <span>{filler.name}</span>
-                {index !== drink.fillers.length - 1 && <span>, </span>}
-              </React.Fragment>
-            ))}
-            <br />
-          </span>
-        )}
+        <div className={`card-footer ${styles.cardFooter}`}>
+          <Link className={`btn btn-sm btn-primary btn-block ${styles.actionButton}`} to={link}>
+            <span>Szczegóły</span>
+            <svg
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 8h9m-4-4 4 4-4 4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </Link>
+          {auth && activeBill && String(activeBill.status) === "1" && (
+            <div className={styles.orderAction}>
+              <ModalNotificationButton
+                small
+                width="100"
+                buttonText={
+                  <>
+                    <span>Zamów</span>
 
-        {drink.accessories?.length > 0 && (
-          <span className="card-text">
-            <b>Dodatki: </b>
-            {drink.accessories.map((accessorie, index) => (
-              <React.Fragment key={index}>
-                <span>{accessorie.name}</span>
-                {index !== drink.accessories.length - 1 && <span>, </span>}
-              </React.Fragment>
-            ))}
-            <br />
-          </span>
-        )}
-
-        <span className="card-text">
-          <b>Rodzaj: </b>
-          <span>{drink.type}</span>
-          <br />
-        </span>
+                    <svg
+                      viewBox="0 0 16 16"
+                      width="14"
+                      height="14"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M8 3v10M3 8h10"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </>
+                }
+                buttonColor="success"
+                confirmation="Zamów"
+                tittle="Zamawianie drinka"
+                message={
+                  <div>
+                    Czy na pewno chcesz dodać "{drink.name}" do rachunku?
+                    <div className="input-group pt-3 pb-2">
+                      <div className="input-group-prepend">
+                        <label
+                          className="input-group-text"
+                          htmlFor={`quantitySelect-${drink.id}`}
+                        >
+                          Ilość sztuk:
+                        </label>
+                      </div>
+                      <select
+                        value={quantity}
+                        onChange={(event) => setQuantity(event.target.value)}
+                        className="custom-select"
+                        id={`quantitySelect-${drink.id}`}
+                      >
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((amount) => (
+                          <option key={amount} value={amount}>
+                            {amount}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                }
+                onConfirm={handleAddToBill}
+              />
+            </div>
+          )}
+        </div>
       </div>
-
-      <div
-        className="card-footer d-flex align-items-center justify-content-between"
-        style={{ fontSize: "0.8rem", padding: "0.5rem" }}
-      >
-        <span>
-          <b>Cena:</b> {drink.price}zł
-        </span>
-        <Link className="btn btn-sm btn-primary" to={link}>
-          Pokaż
-        </Link>
-      </div>
-    </div>
+      <ModalNotification
+        showNotification={toastActive}
+        onClose={() => setToastActive(false)}
+        message={toastActive.message}
+        tittle={toastActive.tittle}
+        closeButtonColor={toastActive.closeButtonColor}
+        closeButtonMessage={toastActive.closeButtonMessage}
+        tittleColor={toastActive.tittleColor}
+      />
+      <TokenNotification
+        showNotification={tokenInactive}
+        onClose={() => setTokenInactive(false)}
+      />
+    </>
   );
 }

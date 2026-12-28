@@ -1,0 +1,444 @@
+.home {
+  overflow: hidden;
+  color: #343a40;
+  background: #fff;
+  padding-bottom: 1px;
+}
+
+.heroSection {
+  padding-top: 1.5rem;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #343a40;
+  border-radius: 0.5rem;
+  background: #343a40;
+  box-shadow: 0 1rem 2.5rem rgba(33, 37, 41, 0.16);
+}
+
+.heroContent {
+  position: relative;
+  z-index: 1;
+  padding: 3.5rem 1.5rem 3.5rem 3rem;
+}
+
+.heroEyebrow,
+.sectionEyebrow {
+  margin-bottom: 0.85rem;
+  color: #a98238;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.heroEyebrow {
+  display: flex;
+  align-items: center;
+  color: #dee2e6;
+}
+
+.heroEyebrow span {
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.6rem;
+  border-radius: 50%;
+  background: #adb5bd;
+}
+
+.heroEyebrow b {
+  margin: 0 0.45rem;
+  color: #6c757d;
+}
+
+.heroTitle {
+  max-width: 35rem;
+  margin-bottom: 1rem;
+  color: #fff;
+  font-size: clamp(2.4rem, 4.5vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+}
+
+.heroTitle span {
+  display: block;
+  color: #ced4da;
+}
+
+.heroText {
+  max-width: 31rem;
+  margin-bottom: 1.5rem;
+  color: #e9ecef;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.primaryButton,
+.secondaryButton,
+.closingButton {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease,
+    color 150ms ease, transform 150ms ease;
+}
+
+.primaryButton,
+.closingButton {
+  border-color: #f8f9fa;
+  background: #f8f9fa;
+  color: #343a40;
+}
+
+.primaryButton:hover,
+.closingButton:hover {
+  border-color: #e2e6ea;
+  background: #e2e6ea;
+  color: #212529;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.secondaryButton {
+  border-color: #adb5bd;
+  background: transparent;
+  color: #f8f9fa;
+}
+
+.secondaryButton:hover {
+  border-color: #f8f9fa;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  text-decoration: none;
+}
+
+.primaryButton:focus,
+.secondaryButton:focus,
+.closingButton:focus,
+.featureCard:focus {
+  outline: 3px solid rgba(248, 249, 250, 0.65);
+  outline-offset: 3px;
+}
+
+.primaryButton svg,
+.closingButton svg,
+.featureAction svg {
+  width: 1rem;
+  height: 1rem;
+  margin-left: 0.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.heroFootnote {
+  margin: 1.5rem 0 0;
+  color: #ced4da;
+  font-size: 0.82rem;
+}
+
+.heroArtworkColumn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 2rem 2rem 1rem;
+}
+
+.heroArtwork {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 39rem;
+  margin: 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.5rem;
+  background: #151515;
+  box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, 0.4);
+}
+
+.logoImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.exploreSection {
+  padding-top: 4.25rem;
+  padding-bottom: 4.25rem;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.sectionHeading h2,
+.orderTitle,
+.closingCard h2 {
+  margin-bottom: 0;
+  color: #343a40;
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.sectionHeading > p {
+  max-width: 27rem;
+  margin: 0 0 0.2rem 1.5rem;
+  color: #6c757d;
+  line-height: 1.55;
+}
+
+.featureCard {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  padding: 1.5rem;
+  border: 1px solid #e1e3e5;
+  border-radius: 0.35rem;
+  background: #fff;
+  box-shadow: 0 0.35rem 1rem rgba(33, 37, 41, 0.045);
+  color: #343a40;
+  text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.featureCard:hover {
+  transform: translateY(-3px);
+  border-color: #d3b36a;
+  box-shadow: 0 0.7rem 1.6rem rgba(33, 37, 41, 0.1);
+  color: #343a40;
+  text-decoration: none;
+}
+
+.featureTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.35rem;
+}
+
+.featureIcon {
+  display: inline-flex;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.35rem;
+  background: #f5f0e5;
+  color: #9a762f;
+}
+
+.featureIcon svg {
+  width: 1.45rem;
+  height: 1.45rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.featureNumber {
+  color: #adb5bd;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.featureCard h3,
+.stepCard h3 {
+  margin-bottom: 0.55rem;
+  color: #343a40;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.featureCard p,
+.stepCard p {
+  margin-bottom: 1rem;
+  color: #6c757d;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.featureAction {
+  display: inline-flex;
+  align-items: center;
+  margin-top: auto;
+  color: #8c6b29;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.orderSection {
+  padding: 3.75rem 0;
+  border-top: 1px solid #eceeef;
+  border-bottom: 1px solid #eceeef;
+  background: #f8f9fa;
+}
+
+.orderTitle {
+  max-width: 22rem;
+  margin-bottom: 0.8rem;
+  line-height: 1.2;
+}
+
+.orderIntro {
+  max-width: 23rem;
+  margin-bottom: 0;
+  color: #6c757d;
+  line-height: 1.6;
+}
+
+.stepCard {
+  height: 100%;
+  padding: 1.35rem 1.2rem;
+  border: 1px solid #e1e3e5;
+  border-radius: 0.35rem;
+  background: #fff;
+}
+
+.stepNumber {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: #9a762f;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.stepCard h3 {
+  font-size: 1.05rem;
+}
+
+.stepCard p {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+.closingSection {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+.closingCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.75rem 2rem;
+  border: 1px solid #e1e3e5;
+  border-radius: 0.35rem;
+  background: #fff;
+}
+
+.closingCard .sectionEyebrow {
+  margin-bottom: 0.45rem;
+}
+
+.closingCard h2 {
+  margin-bottom: 0.4rem;
+  font-size: 1.5rem;
+}
+
+.closingCard p:last-child {
+  margin-bottom: 0;
+  color: #6c757d;
+}
+
+.closingButton {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 991.98px) {
+  .heroContent {
+    padding: 2.75rem 2.5rem 1rem;
+  }
+
+  .heroArtworkColumn {
+    padding: 1.5rem 2.5rem 2.5rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .sectionHeading {
+    display: block;
+  }
+
+  .sectionHeading > p {
+    margin: 0.75rem 0 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .heroSection {
+    padding-top: 0.75rem;
+  }
+
+  .heroContent {
+    padding: 2.25rem 1.4rem 0.75rem;
+  }
+
+  .heroTitle {
+    font-size: 2.6rem;
+  }
+
+  .heroText {
+    font-size: 0.98rem;
+  }
+
+  .heroArtworkColumn {
+    padding: 1.25rem 1.4rem 2rem;
+  }
+
+  .exploreSection {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+
+  .sectionHeading h2,
+  .orderTitle {
+    font-size: 1.6rem;
+  }
+
+  .orderSection {
+    padding: 3rem 0;
+  }
+
+  .closingCard {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featureCard,
+  .primaryButton,
+  .secondaryButton,
+  .closingButton {
+    transition: none;
+  }
+}

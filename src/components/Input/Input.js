@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const InputText = (props) => {
   return (
@@ -75,14 +75,78 @@ const InputCheckbox = (props) => {
 };
 
 const InputFile = (props) => {
-  const fileRef = useRef();
+  const fileRef = useRef(null);
+  const [fileName, setFileName] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const inputRef = props.fileRef || fileRef;
+
+  useEffect(() => {
+    if (!selectedFile || !selectedFile.type.startsWith("image/")) {
+      setPreviewUrl(props.previewUrl || "");
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(selectedFile);
+    setPreviewUrl(objectUrl);
+
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [selectedFile, props.previewUrl]);
+
   const changeHandler = (e) => {
-    props.onChange(e.target.files[0]);
+    const file = e.target.files ? e.target.files[0] || null : null;
+    setFileName(file ? file.name : "");
+    setSelectedFile(file);
+    props.onChange(file);
+  };
+
+  const openFilePicker = () => {
+    if (inputRef.current && !props.disabled) {
+      inputRef.current.click();
+    }
   };
 
   return (
     <div className="form-group">
-      <input type="file" onChange={changeHandler} ref={props.fileRef} />
+      <h6>{props.label || "Wybierz plik"}</h6>
+      <div className="input-group">
+        <div className="input-group-prepend">
+          <button
+            type="button"
+            className="btn btn-outline-secondary"
+            onClick={openFilePicker}
+            disabled={props.disabled}
+          >
+            Przeglądaj...
+          </button>
+        </div>
+        <input
+          type="text"
+          className="form-control"
+          value={fileName || "Nie wybrano pliku"}
+          readOnly
+          aria-label="Wybrany plik"
+        />
+        <input
+          type="file"
+          className="d-none"
+          accept={props.accept}
+          disabled={props.disabled}
+          onChange={changeHandler}
+          ref={inputRef}
+        />
+      </div>
+      {props.helpText && (
+        <small className="form-text text-muted">{props.helpText}</small>
+      )}
+      {previewUrl && (
+        <img
+          src={previewUrl}
+          alt={fileName ? `Podgląd: ${fileName}` : "Aktualne zdjęcie drinka"}
+          className="img-thumbnail mt-2"
+          style={{ width: "160px", height: "160px", objectFit: "cover" }}
+        />
+      )}
     </div>
   );
 };

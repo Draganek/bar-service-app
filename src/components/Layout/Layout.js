@@ -1,10 +1,11 @@
 import withClass from "../../hoc/withClass";
+import styles from "./Layout.module.css";
 
 function Layout(props) {
   return (
-    <div >
+    <div className={styles.layout}>
       <div>{props.menu}</div>
-      <div>{props.content}</div>
+      <div className={styles.content}>{props.content}</div>
       <div>{props.footer}</div>
     </div>
   );

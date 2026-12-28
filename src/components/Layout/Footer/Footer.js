@@ -1,11 +1,12 @@
-import { useContext } from "react";
+import styles from "./Footer.module.css";
 
-const Footer = (props) => {
-    return (
-        <div className={`text-center text-dark mt-3`}>
-            * Dragan bar *
-        </div>
-    );
+export default function Footer() {
+  return (
+    <footer className={styles.footer}>
+      <div className={`container ${styles.footerContent}`}>
+        <span>© {new Date().getFullYear()} Dragan Bar</span>
+        <span>We pour, you pay.</span>
+      </div>
+    </footer>
+  );
 }
-
-export default Footer;

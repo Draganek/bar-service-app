@@ -8,6 +8,7 @@ import ModalNotification from "../../../components/ModalNotification/ModalNotifi
 import LoadingIcon from "../../../UI/LoadingIcon/LoadingIcon";
 import { objectToArrayWithId } from "../../../helpers/objects";
 import TokenNotification from "../../../components/TokenNotification/TokenNotification";
+import { getDrinkImageUrl } from "../../../helpers/cloudinary";
 
 export default function DrinkInfo(props) {
   const { id } = useParams();
@@ -159,7 +160,7 @@ export default function DrinkInfo(props) {
   ) : (
     <div className="card col-12 col-md-6 col-lg-4 p-0" style={{ margin: 'auto' }}>
       <img
-        src={cocktail.image}
+        src={getDrinkImageUrl(cocktail)}
         className="card-img-top mx-auto border rounded"
         style={{ objectFit: "cover" }}
         alt="..."

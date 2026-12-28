@@ -4,8 +4,12 @@ import { objectToArrayWithId } from "../../../helpers/objects";
 import LoadingIcon from "../../../UI/LoadingIcon/LoadingIcon";
 import randomDrinkImage from "../../../assets/images/random.jpg";
 import DrinkCard from "../DrinkCard/DrinkCard";
+import useAuth from "../../../hooks/useAuth";
+import styles from "./RandomDrink.module.css";
 
 export default function RandomDrink(props) {
+  const [auth] = useAuth();
+  const userId = auth ? auth.userId : null;
   const [loadingTime] = useState(2);
   const [loadingDrink, setLoadingDrink] = useState(false);
   const [text, setText] = useState("");
@@ -14,6 +18,8 @@ export default function RandomDrink(props) {
   const [drawtedDrink, setDrawtedDrink] = useState();
   const [loading, setLoading] = useState(true);
   const [cocktailsType, setCoctailsType] = useState("0");
+  const [activeBill, setActiveBill] = useState(null);
+  const [billError, setBillError] = useState("");
 
   const fetchDrinks = async () => {
     try {
@@ -29,6 +35,10 @@ export default function RandomDrink(props) {
   };
 
   const handleClick = () => {
+    if (!cocktails.length) {
+      return;
+    }
+
     setLoadingDrink(true);
     setTimeout(() => {
       handleRandomDrink();
@@ -55,6 +65,44 @@ export default function RandomDrink(props) {
     fetchDrinks();
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!userId) {
+      setActiveBill(null);
+      setBillError("");
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const fetchActiveBill = async () => {
+      try {
+        const res = await axios.get("/bills.json");
+        const bills = objectToArrayWithId(res.data || {});
+        const bill = bills.find(
+          (item) =>
+            String(item.status) === "1" && item.user_id === userId
+        );
+
+        if (!cancelled) {
+          setActiveBill(bill || null);
+          setBillError("");
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setActiveBill(null);
+          setBillError(error.message || "Nie udało się sprawdzić rachunku.");
+        }
+      }
+    };
+
+    fetchActiveBill();
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
   const specifyCoctails = () => {
 
     if (cocktailsType !== "0") {
@@ -73,86 +121,112 @@ export default function RandomDrink(props) {
 
 
   return loading ? (
-    <LoadingIcon />
+    <div className={`container ${styles.loading}`}>
+      <LoadingIcon />
+    </div>
   ) : (
-    <div className="container my-4">
-      <div className="row justify-content-center">
-        <div className="col-12 col-md-10 col-lg-8 col-xl-6">
-          <div className="card">
-            <div className="card">
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                }}
-              >
-                {loadingDrink ? (
-                  <div className="m-5">
-                    {
-                      <>
-                        <div className="text-center">
-                          <h3>Trwa losowanie...</h3>
-                        </div>
-                        <LoadingIcon color="danger" />
-                        <p className="text-center">{text}</p>
-                      </>
-                    }
-                  </div>
-                ) : drawtedDrink ? (
-                  drawtedDrink && (
-                    <div style={{ marginLeft: "2rem", marginRight: "2rem", marginTop: "0.5rem", marginBottom: "0.5rem" }}>
-                      <DrinkCard
-                        drink={drawtedDrink}
-                        link={`/drinks/show/${drawtedDrink.id}`}
-                      />
-                    </div>
-                  )
-                ) : (
-                  <img
-                    src={randomDrinkImage}
-                    className="card-img-top"
-                    style={{
-                      height: "15rem",
-                      width: "15rem",
-                    }}
-                    alt="..."
-                  />
-                )}
-              </div>
+    <div className={`container my-4 ${styles.page}`}>
+      {billError && (
+        <div className="alert alert-danger" role="alert">
+          {billError}
+        </div>
+      )}
 
-              <div className="card-header">
-                <h4 className="text-center">Losuj pozycje!</h4>
-              </div>
+      <header className={styles.intro}>
+        <div>
+          <p className={styles.eyebrow}>LOSOWANIE DRINKÓW</p>
+          <h1>Odkryj swój następny ulubiony smak.</h1>
+          <p className={styles.introText}>
+            Wybierz kategorię lub zostaw wszystkie możliwości otwarte i zdaj
+            się na los.
+          </p>
+        </div>
 
-              <ul className="list-group list-group-flush">
-                <select
-                  disabled={loadingDrink}
-                  value={cocktailsType}
-                  onChange={(e) => setCoctailsType(e.target.value)}
-                  className="custom-select text-center"
-                >
-                  <option value="0">Wszystkie</option>
-                  <option value="shot">Shot</option>
-                  <option value="short">Short</option>
-                  <option value="long">Long</option>
-                  <option value="premium">Premium</option>
-                </select>
-              </ul>
-              <div className="card-body">
-                <button
-                  onClick={handleClick}
-                  className="btn btn-primary btn-lg btn-block"
-                  disabled={loadingDrink}
-                >
-                  Losuj!
-                </button>
+      </header>
+
+      <div className={`row ${styles.contentRow}`}>
+        <div className={`col-12 col-lg-4 mb-3 ${styles.controlsColumn}`}>
+          <section className={styles.controls}>
+            <p className={styles.panelEyebrow}>USTAWIENIA</p>
+            <h2>Na co masz ochotę?</h2>
+            <p className={styles.panelText}>
+              Ogranicz losowanie do wybranego typu albo sprawdź pełną kartę.
+            </p>
+
+            <label htmlFor="random-drink-type" className={styles.selectLabel}>
+              Typ drinka
+            </label>
+            <select
+              id="random-drink-type"
+              disabled={loadingDrink}
+              value={cocktailsType}
+              onChange={(e) => setCoctailsType(e.target.value)}
+              className={`custom-select ${styles.typeSelect}`}
+            >
+              <option value="0">Wszystkie typy</option>
+              <option value="shot">Shot</option>
+              <option value="short">Short</option>
+              <option value="long">Long</option>
+              <option value="premium">Premium</option>
+            </select>
+
+            {!cocktails.length && (
+              <p className={styles.emptyFilter} role="status">
+                Brak drinków w wybranej kategorii.
+              </p>
+            )}
+
+            <button
+              onClick={handleClick}
+              className={`btn btn-primary btn-lg btn-block ${styles.drawButton}`}
+              disabled={loadingDrink || !cocktails.length}
+            >
+              {loadingDrink ? "Losowanie w toku..." : "Losuj drinka"}
+            </button>
+            <p className={styles.helperText}>
+              W każdej chwili możesz zmienić kategorię i spróbować ponownie.
+            </p>
+          </section>
+        </div>
+
+        <div className={`col-12 col-lg-8 mb-3 ${styles.resultColumn}`}>
+          <section className={styles.result}>
+            <div className={styles.resultHeader}>
+              <div>
+                <p className={styles.panelEyebrow}>TWOJA PROPOZYCJA</p>
+                <h2>{loadingDrink ? "Szukamy czegoś dobrego" : "Wynik losowania"}</h2>
               </div>
+              <span className={styles.resultStatus}>
+                {loadingDrink ? "Losujemy" : drawtedDrink ? "Gotowe" : "Czekamy"}
+              </span>
             </div>
-          </div>
+
+            <div className={styles.resultBody}>
+              {loadingDrink ? (
+                <div className={styles.drawing} role="status" aria-live="polite">
+                  <LoadingIcon color="danger" />
+                  <p>Trwa losowanie...</p>
+                  <span>{text}</span>
+                </div>
+              ) : drawtedDrink ? (
+                <div className={styles.drinkResult}>
+                  <DrinkCard
+                    drink={drawtedDrink}
+                    link={`/drinks/show/${drawtedDrink.id}`}
+                    activeBill={activeBill}
+                  />
+                </div>
+              ) : (
+                <div className={styles.placeholder}>
+                  <img src={randomDrinkImage} alt="" />
+                  <h3>Gotowy na niespodziankę?</h3>
+                  <p>Twoja propozycja pojawi się tutaj.</p>
+                </div>
+              )}
+            </div>
+          </section>
         </div>
       </div>
     </div>
-
   );
 }

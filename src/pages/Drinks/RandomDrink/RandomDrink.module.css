@@ -1,0 +1,284 @@
+.page {
+  max-width: 76rem;
+  padding-bottom: 1rem;
+}
+
+.loading {
+  display: flex;
+  min-height: 18rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid #dee2e6;
+  border-left: 4px solid #6c757d;
+  border-radius: 0.35rem;
+  background: #f8f9fa;
+}
+
+.eyebrow,
+.panelEyebrow {
+  margin-bottom: 0.5rem;
+  color: #6c757d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.intro h1 {
+  margin-bottom: 0.5rem;
+  color: #343a40;
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.introText {
+  max-width: 40rem;
+  margin-bottom: 0;
+  color: #6c757d;
+  line-height: 1.55;
+}
+
+.introMark {
+  flex: 0 0 auto;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #dee2e6;
+  border-radius: 0.25rem;
+  color: #6c757d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.controls,
+.result {
+  border: 1px solid #dee2e6;
+  border-radius: 0.35rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0.8rem rgba(33, 37, 41, 0.06);
+}
+
+.controls {
+  padding: 1.5rem;
+}
+
+.panelEyebrow {
+  margin-bottom: 0.45rem;
+}
+
+.controls h2,
+.resultHeader h2 {
+  margin-bottom: 0.55rem;
+  color: #343a40;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.panelText {
+  margin-bottom: 1.5rem;
+  color: #6c757d;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.selectLabel {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: #495057;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.typeSelect {
+  height: calc(2.5rem + 2px);
+  margin-bottom: 1rem;
+  border-color: #ced4da;
+  border-radius: 0.25rem;
+  color: #343a40;
+  text-align: left;
+}
+
+.typeSelect:focus {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.2);
+}
+
+.emptyFilter {
+  margin: 0 0 1rem;
+  color: #dc3545;
+  font-size: 0.85rem;
+}
+
+.drawButton {
+  min-height: 2.9rem;
+  border-radius: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.helperText {
+  margin: 1rem 0 0;
+  color: #6c757d;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.result {
+  overflow: hidden;
+}
+
+.resultHeader {
+  display: flex;
+  min-height: 5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e9ecef;
+  background: #fff;
+}
+
+.resultHeader .panelEyebrow {
+  margin-bottom: 0.25rem;
+}
+
+.resultHeader h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.resultStatus {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: #e9ecef;
+  color: #495057;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.resultBody {
+  display: flex;
+  min-height: 27rem;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: #f8f9fa;
+}
+
+.placeholder,
+.drawing {
+  display: flex;
+  width: 100%;
+  min-height: 24rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.placeholder img {
+  display: block;
+  width: min(26rem, 100%);
+  height: auto;
+  aspect-ratio: 1;
+  margin-bottom: 0.75rem;
+  border-radius: 0.35rem;
+  object-fit: contain;
+}
+
+.placeholder h3,
+.drawing p {
+  margin-bottom: 0.4rem;
+  color: #343a40;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.placeholder p,
+.drawing span {
+  margin-bottom: 0;
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+.drawing span {
+  margin-top: 0.5rem;
+  color: #495057;
+  font-weight: 600;
+}
+
+.drinkResult {
+  width: 100%;
+  max-width: 23rem;
+  margin: 0 auto;
+}
+
+@media (max-width: 575.98px) {
+  .page {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+
+  .intro {
+    align-items: flex-start;
+    padding: 1.25rem;
+  }
+
+  .introMark {
+    display: none;
+  }
+
+  .intro h1 {
+    font-size: 1.7rem;
+  }
+
+  .controls {
+    padding: 1.25rem;
+  }
+
+  .resultBody {
+    min-height: 23rem;
+    padding: 0.75rem;
+  }
+
+  .placeholder,
+  .drawing {
+    min-height: 21rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .contentRow {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  .controlsColumn {
+    order: 1;
+  }
+
+  .controlsColumn,
+  .resultColumn {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .resultColumn {
+    order: 2;
+  }
+
+  .resultHeader {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+}

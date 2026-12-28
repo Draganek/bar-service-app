@@ -34,10 +34,12 @@ export default function Drinks(props) {
           )}
         </ul>
         <div
-          className="pt-4"
+          className={`pt-4 ${
+            location.pathname === "/drinks/random" ? "px-0 px-md-4" : ""
+          }`}
           style={
             location.pathname === "/drinks/random"
-              ? { padding: "2rem" }
+              ? undefined
               : { padding: "0.3rem" }
           }
         >

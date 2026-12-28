@@ -1,0 +1,18 @@
+.footer {
+  margin-top: 2rem;
+  background: #343a40;
+  color: #adb5bd;
+  font-size: 0.78rem;
+}
+
+.footerContent {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.footerContent span:last-child {
+  color: #d4d4d4;
+}

@@ -3,14 +3,19 @@ import axios from "../../../axios";
 import { objectToArrayWithId } from "../../../helpers/objects";
 import DrinkCard from "../DrinkCard/DrinkCard";
 import LoadingIcon from "../../../UI/LoadingIcon/LoadingIcon";
+import useAuth from "../../../hooks/useAuth";
 
 export default function AllDrinks(props) {
+  const [auth] = useAuth();
+  const userId = auth ? auth.userId : null;
   const [search, setSearch] = useState("");
   const [allCocktails, setAllCoctails] = useState([]);
   const [cocktails, setCoctails] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cocktailsType, setCoctailsType] = useState("0");
-  const [sorting, setSorting] = useState('old')
+  const [sorting, setSorting] = useState('old');
+  const [activeBill, setActiveBill] = useState(null);
+  const [billError, setBillError] = useState("");
 
   const fetchDrinks = async () => {
     try {
@@ -67,8 +72,51 @@ export default function AllDrinks(props) {
     fetchDrinks();
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!userId) {
+      setActiveBill(null);
+      setBillError("");
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const fetchActiveBill = async () => {
+      try {
+        const res = await axios.get("/bills.json");
+        const bills = objectToArrayWithId(res.data || {});
+        const bill = bills.find(
+          (item) =>
+            String(item.status) === "1" && item.user_id === userId
+        );
+
+        if (!cancelled) {
+          setActiveBill(bill || null);
+          setBillError("");
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setActiveBill(null);
+          setBillError(error.message || "Nie udało się sprawdzić rachunku.");
+        }
+      }
+    };
+
+    fetchActiveBill();
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
   return (
     <div>
+      {billError && (
+        <div className="alert alert-danger" role="alert">
+          {billError}
+        </div>
+      )}
       <div className="input-group mb-2">
         <input
           type="text"
@@ -125,6 +173,7 @@ export default function AllDrinks(props) {
                 key={drink.id}
                 drink={drink}
                 link={`/drinks/show/${drink.id}`}
+                activeBill={activeBill}
                 style={{ height: "10rem", objectFit: "cover",  }}
               />
               </div>

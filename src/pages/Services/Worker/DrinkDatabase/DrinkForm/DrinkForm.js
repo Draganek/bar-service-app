@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import useAuth from "../../../../../hooks/useAuth";
 import Input from "../../../../../components/Input/Input";
 import { validate } from "../../../../../helpers/validations";
+import { getDrinkImageUrl } from "../../../../../helpers/cloudinary";
 import LoadingButton from "../../../../../UI/LoadingButton/LoadingButton";
 
 const DrinkForm = (props) => {
@@ -49,6 +50,18 @@ const DrinkForm = (props) => {
       showError: "",
       rules: ["required"],
     },
+    imageFile: {
+      value: "",
+      error: "",
+      showError: "",
+      rules: [],
+    },
+    "image-cloudinary": {
+      value: "",
+      error: "",
+      showError: "",
+      rules: [],
+    },
     glass: {
       value: "low",
       error: "",
@@ -74,29 +87,83 @@ const DrinkForm = (props) => {
       rules: ["required"],
     },
   });
+  const [imageUploadError, setImageUploadError] = useState("");
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
+    setImageUploadError("");
 
-    try {
-      props.onSubmit({
-        name: form.name.value,
-        type: form.type.value,
-        image: form.image.value,
-        description: form.description.value,
-        alcohols: form.alcohols.value,
-        fillers: form.fillers.value,
-        accessories: form.accessories.value,
-        glass: form.glass.value,
-        method: form.method.value,
-        status: form.status.value,
-        price: form.price.value,
-        user_id: auth.userId,
-        
-      });
-    } catch (ex) {
+    const imageFile = form.imageFile.value;
+    let imageCloudinary = form["image-cloudinary"].value;
+
+    if (typeof File !== "undefined" && imageFile instanceof File) {
+      if (!imageFile.type.startsWith("image/")) {
+        setImageUploadError("Wybrany plik nie jest zdjęciem.");
+        return;
+      }
+
+      const cloudName = process.env.REACT_APP_CLOUDINARY_CLOUD_NAME;
+      const uploadPreset = process.env.REACT_APP_CLOUDINARY_UPLOAD_PRESET;
+
+      if (!cloudName || !uploadPreset) {
+        setImageUploadError(
+          "Brakuje konfiguracji Cloudinary. Uzupełnij zmienne REACT_APP_CLOUDINARY_*."
+        );
+        return;
+      }
+
+      setIsUploadingImage(true);
+      try {
+        const formData = new FormData();
+        formData.append("file", imageFile);
+        formData.append("upload_preset", uploadPreset);
+
+        const response = await fetch(
+          `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
+          {
+            method: "POST",
+            body: formData,
+          }
+        );
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.error?.message || "Cloudinary odrzuciło wysyłanie zdjęcia."
+          );
+        }
+
+        if (!result.public_id) {
+          throw new Error("Cloudinary nie zwróciło identyfikatora zdjęcia.");
+        }
+
+        imageCloudinary = result.public_id;
+      } catch (uploadError) {
+        setImageUploadError(
+          uploadError.message || "Nie udało się wysłać zdjęcia."
+        );
+        return;
+      } finally {
+        setIsUploadingImage(false);
+      }
     }
-    
+
+    await props.onSubmit({
+      name: form.name.value,
+      type: form.type.value,
+      image: form.image.value,
+      "image-cloudinary": imageCloudinary,
+      description: form.description.value,
+      alcohols: form.alcohols.value,
+      fillers: form.fillers.value,
+      accessories: form.accessories.value,
+      glass: form.glass.value,
+      method: form.method.value,
+      status: form.status.value,
+      price: form.price.value,
+      user_id: auth.userId,
+    });
   };
 
   const changeHandler = (value, fieldName) => {
@@ -110,12 +177,22 @@ const DrinkForm = (props) => {
         error: error,
       },
     });
+
+    if (fieldName === "imageFile") {
+      setImageUploadError("");
+    }
   };
 
   useEffect(() => {
+    if (!props.drink) {
+      return;
+    }
+
     const newForm = { ...form };
     for (const key in props.drink) {
-      newForm[key].value = props.drink[key];
+      if (newForm[key]) {
+        newForm[key].value = props.drink[key];
+      }
     }
     setForm(newForm);
   }, [props.drink]);
@@ -160,6 +237,11 @@ const DrinkForm = (props) => {
     });
   };
 
+  const savedImagePreview = getDrinkImageUrl({
+    image: form.image.value,
+    "image-cloudinary": form["image-cloudinary"].value,
+  });
+
   return (
     <form onSubmit={submit} style={{fontSize: "0.8rem"}}>
       <Input
@@ -187,12 +269,20 @@ const DrinkForm = (props) => {
 
       <Input
         label="Zdjęcie"
-        type="text"
-        value={form.image.value}
-        onChange={(value) => changeHandler(value, "image")}
-        error={form.image.error}
-        showError={form.image.showError}
+        type="file"
+        value={form.imageFile.value}
+        previewUrl={savedImagePreview}
+        accept="image/*"
+        disabled={isUploadingImage || props.loading}
+        onChange={(value) => changeHandler(value, "imageFile")}
+        error={form.imageFile.error}
+        showError={form.imageFile.showError}
       />
+      {imageUploadError && (
+        <div className="alert alert-danger" role="alert">
+          {imageUploadError}
+        </div>
+      )}
 
       <Input
         label="Opis"
@@ -298,7 +388,10 @@ const DrinkForm = (props) => {
       />
 
       <div className="text-right">
-        <LoadingButton loading={props.loading} className="btn-success">
+        <LoadingButton
+          loading={props.loading || isUploadingImage}
+          className="btn-success"
+        >
           {props.buttonText}
         </LoadingButton>
       </div>
