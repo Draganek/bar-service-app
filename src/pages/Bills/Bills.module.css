@@ -1,0 +1,603 @@
+.page {
+  width: min(100%, 76rem);
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem) 2.5rem;
+  border-radius: 0.75rem;
+  color: #343a40;
+  background: #f1f3f5;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: #9a762f;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.pageHeader h1 {
+  margin: 0;
+  color: #343a40;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.subtitle {
+  margin: 0.4rem 0 0;
+  color: #6c757d;
+  font-size: 0.92rem;
+}
+
+.newBillButton {
+  display: inline-flex;
+  min-height: 2.75rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  border-color: #9a762f;
+  border-radius: 0.4rem;
+  color: #fff;
+  background: #9a762f;
+  font-weight: 600;
+}
+
+.newBillButton:hover,
+.newBillButton:focus {
+  border-color: #805f20;
+  color: #fff;
+  background: #805f20;
+}
+
+.activeBillNotice {
+  max-width: 20rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #ced4da;
+  border-radius: 0.4rem;
+  color: #343a40;
+  background: #e2e5e9;
+  font-size: 0.85rem;
+}
+
+.billGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+
+.activeBillGrid {
+  margin-bottom: 2rem;
+}
+
+.billCard.activeBillCard {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(16rem, 1fr) minmax(10rem, auto);
+  align-items: stretch;
+  border: 2px solid #d3b36a;
+  background: #495057;
+  box-shadow: 0 0.6rem 1.7rem rgba(33, 37, 41, 0.2);
+}
+
+.billCard.activeBillCard:hover {
+  box-shadow: 0 0.75rem 2rem rgba(33, 37, 41, 0.3);
+}
+
+.activeBillCard .billCardHeader {
+  min-height: 7rem;
+  padding: 1.25rem 1.5rem;
+  border-right: 1px solid #6c757d;
+  background: #343a40;
+}
+
+.activeBillCard .billDate span {
+  color: #d3b36a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.activeBillCard .billDate h2 {
+  color: #fff;
+  font-size: 1.15rem;
+}
+
+.activeBillCard .statusBadge {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.78rem;
+}
+
+.activeBillCard .billSummary {
+  align-content: center;
+  padding: 1.1rem 1.4rem;
+  border: 0;
+  border-right: 1px solid #6c757d;
+  background: #525a61;
+}
+
+.activeBillCard .billSummary span {
+  color: #e9ecef;
+}
+
+.activeBillCard .billSummary strong {
+  color: #fff;
+  font-size: 1.35rem;
+}
+
+.activeBillCard .billSummary small {
+  color: #ced4da;
+}
+
+.activeBillCard .billLink {
+  align-self: stretch;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  color: #343a40;
+  background: #d3b36a;
+}
+
+.activeBillCard .billLink:hover,
+.activeBillCard .billLink:focus {
+  color: #212529;
+  background: #e0c47e;
+}
+
+.billCard.activeBillCard.openBillCard {
+  border-color: #198754;
+  background: #245b38;
+  box-shadow: 0 0.6rem 1.7rem rgba(25, 135, 84, 0.24);
+}
+
+.billCard.activeBillCard.openBillCard:hover {
+  box-shadow: 0 0.75rem 2rem rgba(25, 135, 84, 0.32);
+}
+
+.openBillCard .billCardHeader {
+  border-right-color: #388653;
+  background: #17452a;
+}
+
+.openBillCard .billDate span {
+  color: #b6e8c2;
+}
+
+.openBillCard .billSummary {
+  border-right-color: #388653;
+  background: #2e7048;
+}
+
+.openBillCard .billSummary span {
+  color: #e0f3e5;
+}
+
+.openBillCard .billSummary small {
+  color: #c5e7ce;
+}
+
+.openBillCard .statusBadge {
+  color: #14532d;
+  background: #a9e3b6;
+}
+
+.openBillCard .billLink {
+  color: #153c24;
+  background: #78cf8a;
+}
+
+.openBillCard .billLink:hover,
+.openBillCard .billLink:focus {
+  color: #12351f;
+  background: #91dda1;
+}
+
+.historySection {
+  margin-top: 0.5rem;
+}
+
+.historyHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+  padding: 0.8rem 1rem;
+  border-left: 4px solid #8198a4;
+  border-radius: 0.35rem;
+  background: #d6e0e5;
+}
+
+.historyHeader .eyebrow {
+  margin-bottom: 0.2rem;
+}
+
+.historyHeader h2 {
+  margin: 0;
+  color: #343a40;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.historyCount {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #ced4da;
+  border-radius: 999px;
+  color: #495057;
+  background: #f1f3f5;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.billCard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #dee2e6;
+  border-radius: 0.55rem;
+  background: #fff;
+  box-shadow: 0 0.35rem 1.1rem rgba(33, 37, 41, 0.06);
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.billCard:hover {
+  box-shadow: 0 0.55rem 1.4rem rgba(33, 37, 41, 0.11);
+  transform: translateY(-2px);
+}
+
+.billCard.historyBillCard {
+  border-color: #bdcdd5;
+  border-left: 4px solid #8198a4;
+  background: #e8eff2;
+  box-shadow: none;
+}
+
+.billCard.historyBillCard:hover {
+  border-color: #9eafb8;
+  border-left-color: #d3b36a;
+  box-shadow: 0 0.35rem 1rem rgba(52, 74, 85, 0.16);
+  transform: translateY(-1px);
+}
+
+.billCard.historyBillCard.closedBillCard {
+  border-color: #d99499;
+  border-left-color: #b5474e;
+  background: #f6e2e3;
+}
+
+.billCard.historyBillCard.closedBillCard:hover {
+  border-color: #c9787e;
+  border-left-color: #a9363e;
+  box-shadow: 0 0.35rem 1rem rgba(150, 45, 54, 0.16);
+}
+
+.historyBillCard.closedBillCard .billCardHeader {
+  border-bottom-color: #d99499;
+  background: #efd0d2;
+}
+
+.historyBillCard.closedBillCard .billDate span {
+  color: #8c373d;
+}
+
+.historyBillCard.closedBillCard .billDate h2 {
+  color: #5d262b;
+}
+
+.historyBillCard .billCardHeader {
+  border-bottom: 1px solid #bdcdd5;
+  background: #d7e2e7;
+}
+
+.historyBillCard .billDate span {
+  color: #536d79;
+}
+
+.historyBillCard .billDate h2 {
+  color: #293d47;
+}
+
+.billCardHeader {
+  display: flex;
+  min-height: 5.2rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+}
+
+.billDate span,
+.billSummary span {
+  display: block;
+  color: #6c757d;
+  font-size: 0.75rem;
+}
+
+.billDate h2 {
+  margin: 0.25rem 0 0;
+  color: #343a40;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.statusBadge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0.38rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.statusOpen {
+  color: #11582c;
+  background: #d3ecd9;
+}
+
+.statusWaiting {
+  color: #654800;
+  background: #f6e5ad;
+}
+
+.statusClosing {
+  color: #0d526d;
+  background: #d4e9f2;
+}
+
+.statusClosed {
+  color: #fff;
+  background: #b5474e;
+}
+
+.statusUnknown {
+  color: #343a40;
+  background: #dfe3e6;
+}
+
+.billSummary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+  border-top: 1px solid #dee2e6;
+  border-bottom: 1px solid #dee2e6;
+  background: #e9ecef;
+}
+
+.historyBillCard .billSummary {
+  border-color: #c7d5dc;
+  background: #e1eaee;
+}
+
+.closedBillCard .billSummary {
+  border-color: #e4bfc2;
+  background: #f2dadd;
+}
+
+.billSummary strong {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  margin-top: 0.3rem;
+  color: #343a40;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.billSummary small {
+  color: #6c757d;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.billLink {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: 0.75rem 1.15rem;
+  color: #495057;
+  background: #f8f9fa;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.billLink:hover,
+.billLink:focus {
+  color: #212529;
+  background: #e9ecef;
+  text-decoration: none;
+}
+
+.historyBillCard .billLink {
+  color: #3e5864;
+  background: #d7e2e7;
+}
+
+.historyBillCard .billLink:hover,
+.historyBillCard .billLink:focus {
+  color: #283b45;
+  background: #c5d5dc;
+}
+
+.closedBillCard .billLink {
+  color: #7a2d34;
+  background: #efd0d2;
+}
+
+.closedBillCard .billLink:hover,
+.closedBillCard .billLink:focus {
+  color: #5d262b;
+  background: #e5bfc2;
+}
+
+.billLink span {
+  font-size: 1.15rem;
+  transition: transform 150ms ease;
+}
+
+.billLink:hover span {
+  transform: translateX(3px);
+}
+
+.emptyState {
+  display: flex;
+  min-height: 16rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  border: 1px dashed #ced4da;
+  border-radius: 0.55rem;
+  background: #fff;
+  text-align: center;
+}
+
+.emptyIcon {
+  display: inline-flex;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.9rem;
+  border-radius: 50%;
+  color: #9a762f;
+  background: #e9ecef;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.emptyState h2 {
+  margin: 0;
+  color: #343a40;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.emptyState p {
+  margin: 0.45rem 0 0;
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+.errorMessage {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #f1bfc4;
+  border-radius: 0.4rem;
+  color: #842029;
+  background: #f8d7da;
+}
+
+@media (max-width: 767.98px) {
+  .billCard.activeBillCard {
+    grid-template-columns: 1fr;
+  }
+
+  .activeBillCard .billCardHeader {
+    min-height: 5.2rem;
+    padding: 0.9rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid #6c757d;
+  }
+
+  .openBillCard .billCardHeader {
+    border-bottom-color: #388653;
+  }
+
+  .activeBillCard .billSummary {
+    padding: 0.85rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid #6c757d;
+  }
+
+  .openBillCard .billSummary {
+    border-bottom-color: #388653;
+  }
+
+  .activeBillCard .billSummary strong {
+    font-size: 1.15rem;
+  }
+
+  .activeBillCard .billLink {
+    min-height: 3rem;
+    flex-direction: row;
+    padding: 0.75rem 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .page {
+    padding: 1.25rem 0.85rem 2rem;
+  }
+
+  .pageHeader {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .newBillButton {
+    width: 100%;
+  }
+
+  .activeBillNotice {
+    max-width: none;
+  }
+
+  .billGrid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .activeBillGrid {
+    margin-bottom: 1.5rem;
+  }
+
+  .historyHeader h2 {
+    font-size: 1.1rem;
+  }
+
+  .billCardHeader {
+    padding: 0.9rem 1rem;
+  }
+
+  .billSummary {
+    padding: 0.85rem 1rem;
+  }
+
+  .billLink {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .emptyState {
+    min-height: 13rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .billCard,
+  .billLink,
+  .billLink span {
+    transition: none;
+  }
+}

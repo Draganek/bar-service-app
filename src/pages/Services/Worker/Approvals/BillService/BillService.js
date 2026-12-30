@@ -1,36 +1,124 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "../../../../../axios";
-import { useParams } from "react-router-dom/cjs/react-router-dom.min";
+import { Link, useParams } from "react-router-dom/cjs/react-router-dom.min";
 import { objectToArrayWithId } from "../../../../../helpers/objects";
 import LoadingIcon from "../../../../../UI/LoadingIcon/LoadingIcon";
-import ModalNotification from "../../../../../components/ModalNotificationButton/ModalNotificationButton";
-import { Link } from "react-router-dom/cjs/react-router-dom.min";
+import ModalNotificationButton from "../../../../../components/ModalNotificationButton/ModalNotificationButton";
+import ModalNotification from "../../../../../components/ModalNotification/ModalNotification";
 import useAuth from "../../../../../hooks/useAuth";
 import ActualTime from "../../../../../components/ActualTime/ActualTime";
 import ActualDate from "../../../../../components/ActualDate/ActualDate";
 import TokenNotification from "../../../../../components/TokenNotification/TokenNotification";
+import { getDrinkImageUrl } from "../../../../../helpers/cloudinary";
+import customDrinkImage from "../../../../../assets/images/custom2.jpg";
+import styles from "./BillService.module.css";
+
+const billStatuses = {
+  0: { label: "Zamknięty", className: styles.billClosed },
+  1: { label: "Otwarty", className: styles.billOpen },
+  2: { label: "W akceptacji", className: styles.billWaiting },
+  3: { label: "Zamykany", className: styles.billClosing },
+};
+
+const orderStatuses = {
+  0: { label: "Akceptowany", className: styles.accepted },
+  1: { label: "Wydany", className: styles.delivered },
+  2: { label: "Anulowany", className: styles.cancelled },
+  3: { label: "W akceptacji", className: styles.pending },
+};
+
+const formatPrice = (value) => (Number(value) || 0).toLocaleString("pl-PL");
+
+const getOrderStatus = (status) =>
+  orderStatuses[Number(status)] || {
+    label: "Nieznany status",
+    className: styles.unknown,
+  };
+
+const getOrderCountLabel = (count) => {
+  if (count === 1) {
+    return "pozycja";
+  }
+  if (
+    count % 10 >= 2 &&
+    count % 10 <= 4 &&
+    (count % 100 < 12 || count % 100 > 14)
+  ) {
+    return "pozycje";
+  }
+  return "pozycji";
+};
+
+function DrinkOrderImage({ order, cocktails }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const cocktail = cocktails[String(order.drinkId)];
+  const image =
+    order.drinkId === "custom"
+      ? customDrinkImage
+      : cocktail
+        ? getDrinkImageUrl(cocktail)
+        : "";
+
+  if (!image || imageFailed) {
+    return (
+      <div
+        className={styles.imageFallback}
+        role="img"
+        aria-label="Brak zdjęcia drinka"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 3h14l-5.5 8v7.5h-3V11L5 3Z" />
+          <path d="M8 7h8M8.5 21h7" />
+        </svg>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      className={styles.orderPhoto}
+      src={image}
+      alt={order.name ? `Drink ${order.name}` : "Zdjęcie drinka"}
+      loading="lazy"
+      onError={() => setImageFailed(true)}
+    />
+  );
+}
 
 const BillService = () => {
   const { id } = useParams();
-  const [bill, setBill] = useState([]);
   const [auth] = useAuth();
-  const [waitingDrinks, setWaitingDrinks] = useState();
+  const [bill, setBill] = useState({});
+  const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [imageError, setImageError] = useState("");
   const [tokenInactive, setTokenInactive] = useState(false);
-
-  const stylePadding = { paddingLeft: "1rem", paddingRight: "0" }
+  const [customOrder, setCustomOrder] = useState(null);
+  const [cocktails, setCocktails] = useState({});
+  const [orderSearch, setOrderSearch] = useState("");
 
   const fetchBill = async () => {
     try {
       const res = await axios.get(`/bills/${id}.json`);
-      const billData = res.data;
+      const billData = res.data || {};
       setBill(billData);
-      setWaitingDrinks(objectToArrayWithId(billData.items));
+      setOrders(
+        billData.items ? objectToArrayWithId(billData.items) : []
+      );
     } catch (e) {
       alert(e);
     }
     setLoading(false);
+  };
+
+  const fetchCocktails = async () => {
+    try {
+      const res = await axios.get("/cocktails.json");
+      setCocktails(res.data || {});
+    } catch (e) {
+      setImageError("Nie udało się pobrać zdjęć drinków.");
+    }
   };
 
   const handleDrinkStatus = async (drinkId, status) => {
@@ -38,15 +126,13 @@ const BillService = () => {
     try {
       await axios.patch(
         `/bills/${id}/items/${drinkId}.json?auth=${auth.token}`,
-        {
-          status: status,
-        }
+        { status }
       );
     } catch (ex) {
-      if (ex.response.status === 401) {
-        setTokenInactive(true)
+      if (ex.response && ex.response.status === 401) {
+        setTokenInactive(true);
       } else {
-        setError(ex.message);
+        setError(ex.message || "Nie udało się zmienić statusu zamówienia.");
       }
     }
     fetchBill();
@@ -59,27 +145,28 @@ const BillService = () => {
         status: "0",
       });
     } catch (ex) {
-      if (ex.response.status === 401) {
-        setTokenInactive(true)
+      if (ex.response && ex.response.status === 401) {
+        setTokenInactive(true);
       } else {
-        setError(ex.message);
+        setError(ex.message || "Nie udało się zamknąć rachunku.");
       }
     }
     fetchBill();
-  }
+  };
 
   const handleBill = async (status) => {
     try {
       await axios.patch(`/bills/${id}.json?auth=${auth.token}`, {
-        status: status,
+        status,
         date: ActualDate(),
         startTime: ActualTime(),
+        endTime: null,
       });
     } catch (ex) {
-      if (ex.response.status === 401) {
-        setTokenInactive(true)
+      if (ex.response && ex.response.status === 401) {
+        setTokenInactive(true);
       } else {
-        setError(ex.message);
+        setError(ex.message || "Nie udało się zaktualizować rachunku.");
       }
     }
     fetchBill();
@@ -87,209 +174,334 @@ const BillService = () => {
 
   useEffect(() => {
     fetchBill();
+    fetchCocktails();
   }, []);
 
-  return loading ? (
-    <LoadingIcon />
-  ) : (
-    <div style={{ fontSize: "0.9rem" }}>
-      <div className="card col-12 col-md-9 col-lg-7 p-0" style={{ margin: 'auto' }}>
-        <h4 className="card-header">Rachunek za zamówienia</h4>
-        <div className="card">
-          <ul className="list-group">
-            <li className="list-group-item" style={stylePadding}>
-              <b>Imię użytkownika:</b> {bill.name}
-            </li>
-            <li className="list-group-item" style={stylePadding}>
-              <b>Id:</b> {bill.user_id}r
-            </li>
-            <li className="list-group-item" style={stylePadding}>
-              <b>Data:</b> {bill.date}r
-            </li>
-            <li className="list-group-item" style={stylePadding}>
-              <b>Rozpoczęcie:</b> {bill.startTime}
-            </li>
-            {bill.endTime ? (
-              <li className="list-group-item" style={stylePadding}>
-                <b>Zakończenie:</b> {bill.endTime}
-              </li>
-            ) : null}
-            <li className="list-group-item" style={stylePadding}>
-              {" "}
-              <b>Status rachunku:</b>{" "}
-              {bill.status === "2" && (
-                <>
-                  <span className="badge bg-warning text-light mr-2">
-                    W akceptacji
-                  </span>
-                  <ModalNotification
-                    onConfirm={e => handleBill("1")}
-                    buttonColor="primary"
-                    message={`Czy chcesz otworzyć rachunek użytkownika "${bill.name}"?`}
-                    small={true}
-                    buttonText="Otwórz rachunek" />
-                </>
-              )}
-              {(bill.status === '1' || bill.status === '3') && (
-                <>
-                  {bill.status === "3" && (
-                    <span className="badge bg-info text-light mr-3">
-                      Zamykany
-                    </span>
-                  )}
-                  {bill.status === "1" && (
-                    <span className="badge bg-success text-light mr-3">
-                      Otwarty
-                    </span>
-                  )}
-                  <ModalNotification
-                    onConfirm={e => closeBill()}
-                    buttonColor="warning"
-                    message={`Czy chcesz zamknąć rachunek użytkownika "${bill.name}"?`}
-                    small={true}
-                    buttonText="Zamknij rachunek" />
-                </>
-              )}
-              {bill.status === "0" && (
-                <span className="badge bg-secondary text-light">Zamknięty</span>
-              )}
-            </li>
-          </ul>
+  const billStatus = billStatuses[Number(bill.status)] || {
+    label: "Nieznany status",
+    className: styles.unknown,
+  };
+  const total = orders.reduce((sum, item) => {
+    if (Number(item.status) === 2) {
+      return sum;
+    }
+
+    const quantity = item.quantity == null ? 1 : Number(item.quantity) || 0;
+    return sum + (Number(item.price) || 0) * quantity;
+  }, Number(bill.tip) || 0);
+  const searchTerm = orderSearch.trim().toLocaleLowerCase("pl-PL");
+  const visibleOrders = orders
+    .map((order, index) => ({ order, index }))
+    .filter(({ order }) =>
+      `${order.name || ""} ${getOrderStatus(order.status).label}`
+        .toLocaleLowerCase("pl-PL")
+        .includes(searchTerm)
+    );
+
+  const renderOrderActions = (order) => (
+    <div className={styles.orderActions}>
+      {Number(order.status) === 3 && (
+        <ModalNotificationButton
+          onConfirm={() => handleDrinkStatus(order.id, "0")}
+          message={`Czy chcesz zaakceptować zamówienie ${order.name}?`}
+          buttonText="Akceptuj"
+          buttonColor="success"
+          small
+        />
+      )}
+
+      {Number(order.status) === 0 && (
+        <>
+          <ModalNotificationButton
+            onConfirm={() => handleDrinkStatus(order.id, "1")}
+            message="Czy chcesz potwierdzić wydanie drinka dla tego użytkownika?"
+            buttonText="Wydaj"
+            buttonColor="success"
+            small
+          />
+          <ModalNotificationButton
+            onConfirm={() => handleDrinkStatus(order.id, "2")}
+            message="Czy na pewno chcesz anulować to zamówienie?"
+            buttonText="Anuluj"
+            buttonColor="danger"
+            small
+          />
+        </>
+      )}
+
+      {order.drinkId === "custom" ? (
+        <button
+          type="button"
+          className={`btn btn-sm btn-primary ${styles.infoButton}`}
+          onClick={() => setCustomOrder(order)}
+        >
+          Info
+        </button>
+      ) : (
+        <Link
+          to={`/drinks/show/${order.drinkId}`}
+          className={`btn btn-sm btn-primary ${styles.infoButton}`}
+        >
+          Info
+        </Link>
+      )}
+    </div>
+  );
+
+  if (loading) {
+    return (
+      <main className={styles.page}>
+        <Link to="/services" className={styles.backLink}>
+          <span className={styles.backArrow} aria-hidden="true">←</span>
+          <span className={styles.backLinkLabel}>Wszystkie rachunki</span>
+        </Link>
+        <div className={styles.loading}>
+          <LoadingIcon />
         </div>
+      </main>
+    );
+  }
 
+  return (
+    <main className={styles.page}>
+      <Link to="/services" className={styles.backLink}>
+        <span className={styles.backArrow} aria-hidden="true">←</span>
+        <span className={styles.backLinkLabel}>Wszystkie rachunki</span>
+      </Link>
 
+      {error && (
+        <div className={styles.errorMessage} role="alert">
+          {error}
+        </div>
+      )}
 
-
-        {waitingDrinks && waitingDrinks.length > 0 ? (
+      <section className={styles.billCard}>
+        <header className={styles.billHeader}>
           <div>
-            <table
-              className="table table-bordered"
-              style={{ fontSize: "0.8rem" }}
-            >
-              <thead>
-                <tr style={{ textAlign: "center" }}>
-                  <th>Status</th>
-                  <th>Drink</th>
-                  <th>Ilość</th>
-                  <th>Cena</th>
-                  <th>Opcje</th>
-                </tr>
-              </thead>
-              <tbody>
-                {waitingDrinks.map((order) => (
-                  <tr key={order.id}>
-                    <td style={{ padding: "0.1rem", textAlign: "center", verticalAlign: "middle" }}>
-                      {parseInt(order.status) === 0 && (
-                        <span className="badge bg-primary text-light">
-                          Zaakceptowany
-                        </span>
-                      )}
-                      {parseInt(order.status) === 1 && (
-                        <span className="badge bg-success text-light">
-                          Wydany
-                        </span>
-                      )}
-                      {parseInt(order.status) === 2 && (
-                        <span className="badge bg-danger text-light">
-                          Anulowany
-                        </span>
-                      )}
-                      {parseInt(order.status) === 3 && (
-                        <span className="badge bg-warning text-light">
-                          W akceptacji
-                        </span>
-                      )}
-                    </td>
-                    <td style={{ padding: "0.1rem", textAlign: "center", verticalAlign: "middle" }}>
-                      {order.name}
-                    </td>
-                    <td style={{ padding: "0", textAlign: "center", verticalAlign: "middle" }}>{order.quantity}szt.</td>
-                    <td style={{ padding: "0", textAlign: "center", verticalAlign: "middle" }}>{order.price}zł</td>
-                    <td style={{ padding: "0.1rem", textAlign: "center" }}>
-
-                      {order.status === "3" && (
-                        <ModalNotification
-                          disabled={order.status === "1"}
-                          onConfirm={(event) =>
-                            handleDrinkStatus(order.id, "0")
-                          }
-                          message={`Czy na pewno chcesz zmienić status drinka ${order.name} na zaakceptowany?`}
-                          buttonText="Akceptuj"
-                          buttonColor="success"
-                          small={true}
-                        />
-                      )}
-
-                      {order.status === "0" && (
-                        <ModalNotification
-                          disabled={order.status === "1"}
-                          onConfirm={(event) =>
-                            handleDrinkStatus(order.id, "1")
-                          }
-                          message="Czy na pewno chcesz potwierdzić wydanie drinka dla tego użytkownika?"
-                          buttonText="Wydaj"
-                          buttonColor="success"
-                          small={true}
-                        />
-                      )}
-
-                      {order.status === "0" && (
-                        <ModalNotification
-                          disabled={order.status === "1"}
-                          onConfirm={(event) =>
-                            handleDrinkStatus(order.id, "2")
-                          }
-                          message="Czy na pewno chcesz anulować to zamówienie?"
-                          buttonText="Anuluj"
-                          buttonColor="danger"
-                          small={true}
-                        />
-                      )}
-
-                      <Link
-                        to={`/drinks/show/${order.drinkId}`}
-                        className="btn btn-sm btn-primary"
-                      >
-                        Info
-                      </Link>
-
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {bill.tip && (<div className="ml-2 mb-3" style={{ fontSize: "0.8rem" }}>
-              <b>Napiwek: </b>
-              {bill.tip}
-              zł
-            </div>)}</div>
-        ) : (
-          <h6 className="m-3 text-center">Nie znaleziono żadnego zamówienia</h6>
-        )}
-        <div className="card-footer">
-          <div className="text-right mr-3" style={{ fontSize: "1rem" }}>
-            <b>Suma: </b>
-            {bill.items
-              ? objectToArrayWithId(bill.items).reduce(
-                (total, item) => {
-                  if (Number(item.status) !== 2) {
-                    return total + Number(item.price) * (item.quantity ?? 1);
-                  } else {
-                    return total;
-                  }
-                },
-                bill.tip ? parseInt(bill.tip) : 0
-              )
-              : 0}
-            zł
+            <p className={styles.eyebrow}>OBSŁUGA RACHUNKU</p>
+            <h1>{bill.name || "Zamówienia klienta"}</h1>
+            <p className={styles.billId}>Rachunek klienta · ID {bill.user_id}</p>
           </div>
-        </div>
-      </div>
+          <div className={styles.headerActions}>
+            <span className={`${styles.billStatus} ${billStatus.className}`}>
+              {billStatus.label}
+            </span>
+            {(Number(bill.status) === 0 || Number(bill.status) === 1 ||
+              Number(bill.status) === 2 || Number(bill.status) === 3) && (
+              Number(bill.status) === 2 ? (
+                <ModalNotificationButton
+                  onConfirm={() => handleBill("1")}
+                  buttonColor="primary"
+                  message={`Czy chcesz otworzyć rachunek użytkownika "${bill.name}"?`}
+                  buttonText="Otwórz rachunek"
+                />
+              ) : Number(bill.status) === 0 ? (
+                <ModalNotificationButton
+                  onConfirm={() => handleBill("1")}
+                  buttonColor="success"
+                  message={`Czy chcesz wznowić zamknięty rachunek użytkownika "${bill.name}"?`}
+                  buttonText="Wznów rachunek"
+                />
+              ) : (
+                <ModalNotificationButton
+                  onConfirm={closeBill}
+                  buttonColor="warning"
+                  message={`Czy chcesz zamknąć rachunek użytkownika "${bill.name}"?`}
+                  buttonText="Zamknij rachunek"
+                />
+              )
+            )}
+          </div>
+        </header>
+
+        <dl className={styles.billMeta}>
+          <div>
+            <dt>Data</dt>
+            <dd>{bill.date || "—"}</dd>
+          </div>
+          <div>
+            <dt>Rozpoczęcie</dt>
+            <dd>{bill.startTime || "—"}</dd>
+          </div>
+          <div>
+            <dt>Zakończenie</dt>
+            <dd>{bill.endTime || "—"}</dd>
+          </div>
+        </dl>
+
+        <section className={styles.ordersSection}>
+          <header className={styles.sectionHeader}>
+            <div>
+              <p className={styles.eyebrow}>POZYCJE</p>
+              <h2>Zamówienia</h2>
+            </div>
+            {orders.length > 0 && (
+              <div className={styles.orderTools}>
+                <label className={styles.searchBox}>
+                  <span className={styles.visuallyHidden}>
+                    Szukaj zamówienia
+                  </span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <circle cx="8.5" cy="8.5" r="5.5" />
+                    <path d="m12.5 12.5 4 4" />
+                  </svg>
+                  <input
+                    type="search"
+                    value={orderSearch}
+                    onChange={(event) => setOrderSearch(event.target.value)}
+                    placeholder="Szukaj pozycji"
+                  />
+                </label>
+                <span className={styles.orderCount}>
+                  {visibleOrders.length} / {orders.length}{" "}
+                  {getOrderCountLabel(orders.length)}
+                </span>
+              </div>
+            )}
+          </header>
+
+          {orders.length > 0 ? (
+            <>
+              {imageError && (
+                <p className={styles.imageLoadError} role="status">
+                  {imageError}
+                </p>
+              )}
+              <div className={styles.orderList}>
+                {visibleOrders.length > 0 ? (
+                  visibleOrders.map(({ order, index }) => {
+                    const status = getOrderStatus(order.status);
+
+                    return (
+                      <article className={styles.orderRow} key={order.id}>
+                        <div className={styles.orderImage}>
+                          <DrinkOrderImage
+                            order={order}
+                            cocktails={cocktails}
+                          />
+                          <span className={styles.orderNumber}>
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                        </div>
+                        <div className={styles.orderIdentity}>
+                          <strong className={styles.productName}>
+                            {order.name}
+                          </strong>
+                          {order.drinkId === "custom" && (
+                            <span className={styles.customTag}>Własny</span>
+                          )}
+                          <span
+                            className={`${styles.statusBadge} ${status.className}`}
+                          >
+                            {status.label}
+                          </span>
+                        </div>
+                        <div className={styles.orderMetrics}>
+                          <div className={styles.orderQuantity}>
+                            <span>Ilość</span>
+                            <strong>{order.quantity ?? 1} szt.</strong>
+                          </div>
+                          <div className={styles.orderUnitPrice}>
+                            <span>Cena / szt.</span>
+                            <strong>{formatPrice(order.price)} zł</strong>
+                          </div>
+                        </div>
+                        {renderOrderActions(order)}
+                      </article>
+                    );
+                  })
+                ) : (
+                  <p className={styles.noSearchResults}>
+                    Brak pozycji pasujących do wyszukiwania.
+                  </p>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className={styles.emptyState}>
+              <span className={styles.emptyIcon} aria-hidden="true">
+                —
+              </span>
+              <h3>Brak zamówień</h3>
+              <p>Na tym rachunku nie ma jeszcze żadnych pozycji.</p>
+            </div>
+          )}
+        </section>
+
+        <footer className={styles.billTotal}>
+          {Number(bill.tip) > 0 && (
+            <div className={styles.tipLine}>
+              <span>Napiwek</span>
+              <strong>{formatPrice(bill.tip)} zł</strong>
+            </div>
+          )}
+          <div className={styles.totalLine}>
+            <span>Suma rachunku</span>
+            <strong>{formatPrice(total)} zł</strong>
+          </div>
+        </footer>
+      </section>
+
       <TokenNotification
         showNotification={tokenInactive}
-        onClose={() => { setTokenInactive(false) }}
+        onClose={() => setTokenInactive(false)}
       />
-    </div>
+      <ModalNotification
+        showNotification={Boolean(customOrder)}
+        onClose={() => setCustomOrder(null)}
+        tittle="Szczegóły własnego drinka"
+        tittleColor="primary"
+        closeButtonMessage="Zamknij"
+        message={
+          customOrder && (
+            <div className={styles.customInfo}>
+              <div className={styles.customInfoRow}>
+                <b>Typ drinka</b>
+                <span>
+                  {{
+                    any: "Dowolny",
+                    shot: "Shot",
+                    short: "Short",
+                    long: "Long",
+                  }[customOrder.type] ||
+                    customOrder.type ||
+                    "—"}
+                </span>
+              </div>
+              <div className={styles.customInfoRow}>
+                <b>Stężenie alkoholu</b>
+                <span>
+                  {{
+                    any: "Dowolne",
+                    high: "Duże",
+                    midium: "Średnie",
+                    low: "Małe",
+                  }[customOrder.power] ||
+                    customOrder.power ||
+                    "—"}
+                </span>
+              </div>
+              <div className={styles.descriptionBlock}>
+                <b>Opis preferencji</b>
+                <p>{customOrder.description || "Brak opisu."}</p>
+              </div>
+              <div className={styles.customInfoRow}>
+                <b>Cena</b>
+                <span>{customOrder.price} zł</span>
+              </div>
+              <div className={styles.customInfoRow}>
+                <b>Ilość</b>
+                <span>{customOrder.quantity || 1}</span>
+              </div>
+              <div className={styles.customInfoRow}>
+                <b>Użytkownik</b>
+                <span>{customOrder.user || "—"}</span>
+              </div>
+            </div>
+          )
+        }
+      />
+    </main>
   );
 };
 

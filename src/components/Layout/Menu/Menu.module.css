@@ -1,35 +1,422 @@
-.menu {
-  list-style-type: none;
-  margin: 0;
-  padding: 0;
-  text-align: left;
-}
-
-.menuItem {
-  display: inline-block;
-  margin-right: 0.3rem;
-  margin-left: 0.3rem;
-  font-size: 1rem;
-}
-
-.menuItem a {
-  color: rgb(212, 212, 212);
-}
-
-.menuRight {
-  float: right;
-}
-
-.menuItemRight {
-  margin-left: left;
-}
-
-.menuItemActive {
-  text-decoration: underline;
-  color: white;
-}
-
 .menuContainer {
-  margin: 0 0;
-  border-radius: 0;
+  position: relative;
+  z-index: 20;
+  display: flex;
+  min-height: 4rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem clamp(0.85rem, 3vw, 2rem);
+  padding-right: max(
+    0px,
+    calc(clamp(1.1rem, 3vw, 2rem) - var(--scrollbar-width, 0px))
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #343a40;
+  box-shadow: 0 0.25rem 0.8rem rgba(33, 37, 41, 0.12);
+}
+
+.primaryNav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.brand {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.35rem;
+  color: #dfe3e6;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.brand:hover,
+.brand:focus {
+  color: #fff;
+  text-decoration: none;
+}
+
+.brandName {
+  position: relative;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+.brandMark {
+  display: inline-flex;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(211, 179, 106, 0.7);
+  border-radius: 0.38rem;
+  color: #d3b36a;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+
+.brandActive .brandName::after {
+  position: absolute;
+  right: 0;
+  bottom: -0.35rem;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: #d3b36a;
+  content: "";
+}
+
+.menuLink,
+.menuToggle {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.35rem;
+  color: #dfe3e6;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.menuLink {
+  position: relative;
+  padding: 0.5rem 0.8rem;
+}
+
+.brand:hover,
+.menuLink:hover,
+.menuToggle:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+}
+
+.menuLinkActive,
+.menuLinkActive:hover {
+  color: #fff;
+  background: transparent;
+}
+
+.menuLinkActive::after {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.25rem;
+  left: 0.75rem;
+  height: 2px;
+  border-radius: 2px;
+  background: #d3b36a;
+  content: "";
+}
+
+.accountMenu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.desktopLinks {
+  display: none;
+}
+
+.menuToggle {
+  gap: 0.55rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid rgba(211, 179, 106, 0.55);
+  border-radius: 999px;
+  color: #dfe3e6;
+  background: rgba(211, 179, 106, 0.06);
+  cursor: pointer;
+}
+
+.menuToggleOpen,
+.menuToggleOpen:hover {
+  border-color: #d3b36a;
+  color: #fff;
+  background: rgba(211, 179, 106, 0.14);
+}
+
+.menuToggle svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: #d3b36a;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: 0;
+  border: 0;
+  background: rgba(18, 22, 25, 0.48);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease, visibility 0s linear 220ms;
+  visibility: hidden;
+}
+
+.backdropOpen {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 220ms ease;
+  visibility: visible;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  display: flex;
+  width: min(22rem, 88vw);
+  height: 100vh;
+  height: 100dvh;
+  flex-direction: column;
+  padding: 1.5rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  background: #343a40;
+  box-shadow: -0.75rem 0 2.5rem rgba(33, 37, 41, 0.18);
+  transform: translateX(100%);
+  transform-origin: right center;
+  transition: transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    visibility 0s linear 260ms;
+  visibility: hidden;
+}
+
+.drawerOpen {
+  transform: translateX(0);
+  transition: transform 260ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  visibility: visible;
+}
+
+.drawerHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.drawerEyebrow {
+  margin: 0 0 0.35rem;
+  color: #d3b36a;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.drawerHeader h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.drawerClose {
+  display: inline-flex;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0.35rem;
+  color: #dfe3e6;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.drawerClose:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.drawerClose svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.drawerLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow-y: auto;
+  padding-top: 1rem;
+}
+
+.drawerLink {
+  position: relative;
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 0.38rem;
+  color: #dfe3e6;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease,
+    border-color 140ms ease;
+}
+
+.drawerLink:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+  text-decoration: none;
+}
+
+.drawerLinkActive,
+.drawerLinkActive:hover {
+  color: #fff;
+  background: transparent;
+}
+
+.drawerLinkActive::after {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.35rem;
+  left: 0.9rem;
+  height: 2px;
+  border-radius: 2px;
+  background: #d3b36a;
+  content: "";
+}
+
+.loginLink {
+  color: #f0d99c;
+}
+
+.brand:focus-visible,
+.menuLink:focus-visible,
+.menuToggle:focus-visible,
+.drawerClose:focus-visible,
+.drawerLink:focus-visible {
+  outline: 2px solid #6c757d;
+  outline-offset: 2px;
+}
+
+.brand:focus:not(:focus-visible),
+.menuLink:focus:not(:focus-visible),
+.menuToggle:focus:not(:focus-visible),
+.drawerClose:focus:not(:focus-visible),
+.drawerLink:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+@media (max-width: 575.98px) {
+  .menuContainer {
+    min-height: 3.4rem;
+    gap: 0.45rem;
+    padding: 0.4rem 0.7rem;
+    padding-right: max(0px, calc(1.1rem - var(--scrollbar-width, 0px)));
+  }
+
+  .primaryNav {
+    gap: 0.3rem;
+  }
+
+  .brand {
+    min-height: 2.3rem;
+    gap: 0.4rem;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.82rem;
+  }
+
+  .brandMark {
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 0.32rem;
+    font-size: 0.95rem;
+  }
+
+  .menuLink {
+    min-height: 2.3rem;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.82rem;
+  }
+
+  .menuToggle {
+    min-height: 2.3rem;
+    gap: 0.4rem;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.82rem;
+  }
+
+  .drawer {
+    width: min(21rem, 90vw);
+    padding: 1.2rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .menuContainer {
+    padding-right: max(0px, calc(1.1rem - var(--scrollbar-width, 0px)));
+    padding-left: 0.55rem;
+  }
+
+  .brand {
+    padding-right: 0.4rem;
+    padding-left: 0.4rem;
+  }
+
+  .menuLink {
+    padding-right: 0.4rem;
+    padding-left: 0.4rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .desktopLinks {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    margin-left: auto;
+  }
+
+  .accountMenu {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menuLink,
+  .menuToggle,
+  .menuToggle svg,
+  .backdrop,
+  .drawer,
+  .drawerClose,
+  .drawerLink {
+    transition: none;
+  }
 }

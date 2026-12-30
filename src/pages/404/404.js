@@ -1,108 +1,62 @@
-import React, { useState, useEffect } from 'react';
-import { AdvancedImage } from '@cloudinary/react';
-import { Cloudinary } from '@cloudinary/url-gen';
-import { auto } from '@cloudinary/url-gen/actions/resize';
-import { autoGravity } from '@cloudinary/url-gen/qualifiers/gravity';
 
-const cloudName = process.env.REACT_APP_CLOUDINARY_CLOUD_NAME;
-const uploadPreset = process.env.REACT_APP_CLOUDINARY_UPLOAD_PRESET;
+import React from "react";
+import { Link } from "react-router-dom";
+import useWebsiteTitle from "../../hooks/useWebsiteTitle";
+import styles from "./404.module.css";
+
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2.5 8h10m-4-4 4 4-4 4" />
+    </svg>
+  );
+}
 
 export default function NotFound() {
-    const [file, setFile] = useState(null);
-    const [uploadedImage, setUploadedImage] = useState(null);
-    const [isUploading, setIsUploading] = useState(false);
-    const [error, setError] = useState('');
+  useWebsiteTitle("Strona nie znaleziona");
 
+  return (
+    <main className={styles.notFound}>
+      <section className={`container ${styles.notFoundContent}`}>
+        <div className={styles.panel}>
+          <div className={styles.copy}>
+            <p className={styles.eyebrow}>
+              <span aria-hidden="true" />
+              NIE TEN ADRES
+            </p>
+            <div className={styles.codeRow}>
+              <span className={styles.code}>4</span>
+              <div className={styles.glass} aria-hidden="true">
+                <svg viewBox="0 0 72 72">
+                  <path d="M15 17h42L39.5 40.5a5.2 5.2 0 0 1-7 0L15 17Z" />
+                  <path d="M36 42v14m-13 0h26" />
+                  <path className={styles.olive} d="M46 18c8 2 11 8 7 13" />
+                  <circle className={styles.olive} cx="54" cy="31" r="3" />
+                </svg>
+              </div>
+              <span className={styles.code}>4</span>
+            </div>
+            <h1>Ta kartka nie prowadzi do baru.</h1>
+            <p className={styles.message}>
+              Strona mogła zostać przeniesiona albo adres został wpisany
+              niepoprawnie. Nic się nie stało - wróćmy do wybranych miejsc.
+            </p>
+            <div className={styles.actions}>
+              <Link className={styles.primaryButton} to="/">
+                Wróć na stronę główną <ArrowIcon />
+              </Link>
+              <Link className={styles.secondaryButton} to="/drinks">
+                Zobacz menu
+              </Link>
+            </div>
+          </div>
 
-    const handleFileChange = (event) => {
-        setFile(event.target.files[0] || null);
-        setUploadedImage(null);
-        setError('');
-    };
-
-    const sendFile = async (event) => {
-        event.preventDefault();
-        setError('');
-
-        if (!file) {
-            setError('Wybierz zdjęcie przed wysłaniem.');
-            return;
-        }
-
-        if (!file.type.startsWith('image/')) {
-            setError('Wybrany plik nie jest zdjęciem.');
-            return;
-        }
-
-        if (!cloudName || !uploadPreset) {
-            setError('Brakuje konfiguracji Cloudinary. Uzupełnij zmienne REACT_APP_CLOUDINARY_*.');
-            return;
-        }
-
-        setIsUploading(true);
-
-        try {
-            const formData = new FormData();
-            formData.append('file', file);
-            formData.append('upload_preset', uploadPreset);
-
-            const response = await fetch(
-                `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
-                {
-                    method: 'POST',
-                    body: formData,
-                }
-            );
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(result.error?.message || 'Cloudinary odrzuciło wysyłanie zdjęcia.');
-            }
-
-            if (!result.public_id) {
-                throw new Error('Cloudinary nie zwróciło identyfikatora przesłanego zdjęcia.');
-            }
-
-            setUploadedImage(result.public_id);
-        } catch (uploadError) {
-            setError(uploadError.message || 'Nie udało się wysłać zdjęcia.');
-        } finally {
-            setIsUploading(false);
-        }
-    };
-
-    const cld = cloudName ? new Cloudinary({ cloud: { cloudName } }) : null;
-    const image = uploadedImage && cld
-        ? cld
-            .image(uploadedImage)
-            .format('auto')
-            .quality('auto')
-            .resize(auto().gravity(autoGravity()).width(500).height(500))
-        : null;
-    console.log('Cloudinary instance:', image);
-    return (
-        <div>
-            <h2>404</h2>
-            <p>Nie znaleziono takiej strony.</p>
-            <form onSubmit={sendFile}>
-                <label htmlFor="fileInput">Wybierz zdjęcie:</label>
-                <input
-                    type="file"
-                    id="fileInput"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                />
-                <button type="submit" disabled={isUploading}>
-                    {isUploading ? 'Wysyłanie...' : 'Wyślij'}
-                </button>
-            </form>
-            {error && <p role="alert">{error}</p>}
-            {image && (
-                <div>
-                    <p>Zdjęcie wysłane.</p>
-                    <AdvancedImage cldImg={image} alt="Wysłane zdjęcie" />
-                </div>
-            )}
+          <div className={styles.details} aria-hidden="true">
+            <span>DRAGAN BAR</span>
+            <span>MENU / 404</span>
+          </div>
         </div>
-    );
+      </section>
+    </main>
+  );
 }

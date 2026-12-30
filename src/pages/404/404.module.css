@@ -1,0 +1,268 @@
+.notFound {
+  min-height: calc(100vh - 12rem);
+  display: flex;
+  align-items: center;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(169, 130, 56, 0.12), transparent 18rem),
+    linear-gradient(135deg, #f8f9fa 0%, #ffffff 58%, #f3f4f5 100%);
+  color: #343a40;
+}
+
+.notFoundContent {
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+
+.panel {
+  position: relative;
+  overflow: hidden;
+  min-height: 31rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.5rem;
+  border: 1px solid #343a40;
+  border-radius: 0.5rem;
+  background: #343a40;
+  box-shadow: 0 1.25rem 3rem rgba(33, 37, 41, 0.16);
+}
+
+.copy {
+  display: flex;
+  max-width: 48rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 3.25rem;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  margin: 0 0 1.25rem;
+  color: #d3b36a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.eyebrow span {
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.65rem;
+  border-radius: 50%;
+  background: #d3b36a;
+  box-shadow: 0 0 0 0.25rem rgba(211, 179, 106, 0.12);
+}
+
+.codeRow {
+  display: flex;
+  height: 7.25rem;
+  align-items: center;
+  margin: -0.25rem 0 1.1rem;
+}
+
+.code {
+  color: #f8f9fa;
+  font-size: clamp(6.5rem, 11vw, 9rem);
+  font-weight: 700;
+  letter-spacing: -0.08em;
+  line-height: 1;
+}
+
+.glass {
+  width: 7.25rem;
+  height: 7.25rem;
+  margin: 0 0.35rem;
+  transform: rotate(-2deg);
+}
+
+.glass svg {
+  width: 100%;
+  height: 100%;
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: #ced4da;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.1;
+}
+
+.glass .olive {
+  fill: #d3b36a;
+  stroke: #d3b36a;
+}
+
+.copy h1 {
+  max-width: 38rem;
+  margin: 0 0 0.75rem;
+  color: #fff;
+  font-size: clamp(1.9rem, 4vw, 3.15rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.message {
+  max-width: 38rem;
+  margin: 0 0 1.55rem;
+  color: #dfe3e6;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease,
+    color 150ms ease, transform 150ms ease;
+}
+
+.primaryButton {
+  border-color: #f8f9fa;
+  background: #f8f9fa;
+  color: #343a40;
+}
+
+.primaryButton:hover {
+  border-color: #e2e6ea;
+  background: #e2e6ea;
+  color: #212529;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.secondaryButton {
+  border-color: #adb5bd;
+  background: transparent;
+  color: #f8f9fa;
+}
+
+.secondaryButton:hover {
+  border-color: #f8f9fa;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  text-decoration: none;
+}
+
+.primaryButton:focus,
+.secondaryButton:focus {
+  outline: 3px solid rgba(248, 249, 250, 0.65);
+  outline-offset: 3px;
+}
+
+.primaryButton svg {
+  width: 1rem;
+  height: 1rem;
+  margin-left: 0.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  color: #adb5bd;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  writing-mode: vertical-rl;
+}
+
+.details span {
+  margin: 1.1rem 0;
+}
+
+@media (max-width: 767.98px) {
+  .notFound {
+    min-height: calc(100vh - 10rem);
+  }
+
+  .notFoundContent {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .panel {
+    min-height: 29rem;
+    grid-template-columns: minmax(0, 1fr) 2.75rem;
+  }
+
+  .copy {
+    padding: 2.25rem 1.4rem;
+  }
+
+  .codeRow {
+    height: 5.8rem;
+  }
+
+  .code {
+    font-size: 5.8rem;
+  }
+
+  .glass {
+    width: 5.8rem;
+    height: 5.8rem;
+  }
+
+  .copy h1 {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .details {
+    display: none;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .primaryButton,
+  .secondaryButton {
+    width: 100%;
+  }
+
+  .code {
+    font-size: 5.2rem;
+  }
+
+  .glass {
+    width: 5.2rem;
+    height: 5.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryButton,
+  .secondaryButton {
+    transition: none;
+  }
+}

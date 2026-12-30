@@ -1,0 +1,361 @@
+.page {
+  width: 100%;
+  padding: 1.25rem 1rem 2rem;
+  color: #343a40;
+}
+
+.intro {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+  padding: 2rem 2.25rem;
+  border: 1px solid #343a40;
+  border-left: 4px solid #a98238;
+  border-radius: 0.45rem;
+  background:
+    radial-gradient(circle at 88% 20%, rgba(169, 130, 56, 0.15), transparent 16rem),
+    #343a40;
+  box-shadow: 0 0.8rem 2rem rgba(33, 37, 41, 0.12);
+}
+
+.eyebrow {
+  margin-bottom: 0.5rem;
+  color: #d3b36a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.intro h1 {
+  max-width: 42rem;
+  margin: 0 0 0.55rem;
+  color: #fff;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+
+.introText {
+  max-width: 38rem;
+  margin: 0;
+  color: #dfe3e6;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) minmax(19rem, 1fr);
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #dee2e6;
+  border-radius: 0.4rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0.8rem rgba(33, 37, 41, 0.05);
+}
+
+.searchField {
+  display: flex;
+  min-width: 0;
+  min-height: 2.9rem;
+  align-items: center;
+  padding: 0 0.8rem;
+  border: 1px solid #ced4da;
+  border-radius: 0.35rem;
+  background: #fff;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.searchField:focus-within {
+  border-color: #a98238;
+  box-shadow: 0 0 0 0.2rem rgba(169, 130, 56, 0.16);
+}
+
+.searchIcon {
+  display: flex;
+  flex: 0 0 auto;
+  margin-right: 0.6rem;
+  color: #6c757d;
+}
+
+.searchIcon svg,
+.emptyIcon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.searchField input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #343a40;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.searchField input::placeholder {
+  color: #868e96;
+}
+
+.searchField input:focus {
+  outline: 0;
+}
+
+.clearSearch {
+  display: inline-flex;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.35rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #6c757d;
+  background: #f1f3f5;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.clearSearch:hover {
+  color: #343a40;
+  background: #e2e6ea;
+}
+
+.clearSearch:focus {
+  outline: 2px solid #a98238;
+  outline-offset: 2px;
+}
+
+.filterSelects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.selectField {
+  display: block;
+  min-width: 0;
+  margin: 0;
+}
+
+.selectField span {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #6c757d;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.selectField select {
+  height: 2.9rem;
+  border-color: #ced4da;
+  border-radius: 0.35rem;
+  color: #343a40;
+  font-size: 0.85rem;
+}
+
+.selectField select:focus {
+  border-color: #a98238;
+  box-shadow: 0 0 0 0.2rem rgba(169, 130, 56, 0.16);
+}
+
+.resultsHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.resultsHeading h2 {
+  margin: 0;
+  color: #343a40;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.resultsHeading span {
+  color: #6c757d;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.drinkGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  align-items: stretch;
+  gap: 1rem;
+}
+
+.drinkGrid > * {
+  min-width: 0;
+}
+
+.loading {
+  display: flex;
+  min-height: 18rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.emptyState {
+  display: flex;
+  min-height: 16rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  border: 1px dashed #ced4da;
+  border-radius: 0.4rem;
+  background: #f8f9fa;
+  text-align: center;
+}
+
+.emptyIcon {
+  display: inline-flex;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.85rem;
+  border-radius: 50%;
+  color: #8c6b29;
+  background: #f5f0e5;
+}
+
+.emptyIcon svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.emptyState h3 {
+  margin: 0 0 0.4rem;
+  color: #343a40;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.emptyState p {
+  margin: 0 0 1rem;
+  color: #6c757d;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.resetButton {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #343a40;
+  border-radius: 0.3rem;
+  color: #fff;
+  background: #343a40;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.resetButton:hover {
+  transform: translateY(-1px);
+  border-color: #212529;
+  background: #212529;
+}
+
+.resetButton:focus {
+  outline: 3px solid rgba(169, 130, 56, 0.55);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1199.98px) {
+  .drinkGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991.98px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .drinkGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .page {
+    padding: 0.75rem 0.6rem 1.5rem;
+  }
+
+  .intro {
+    margin-bottom: 0.85rem;
+    padding: 1.4rem 1.15rem;
+  }
+
+  .intro h1 {
+    font-size: 1.8rem;
+  }
+
+  .introText {
+    font-size: 0.88rem;
+  }
+
+  .filters {
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
+    padding: 0.8rem;
+  }
+
+  .filterSelects {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .selectField {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .selectField span {
+    margin: 0;
+    font-size: 0.66rem;
+  }
+
+  .selectField select {
+    height: 2.7rem;
+  }
+
+  .resultsHeading h2 {
+    font-size: 1.15rem;
+  }
+
+  .drinkGrid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .searchField,
+  .resetButton {
+    transition: none;
+  }
+}

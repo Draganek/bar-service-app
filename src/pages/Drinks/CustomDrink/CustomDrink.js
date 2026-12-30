@@ -8,22 +8,24 @@ import LoadingIcon from "../../../UI/LoadingIcon/LoadingIcon";
 import { objectToArrayWithId } from "../../../helpers/objects";
 import TokenNotification from "../../../components/TokenNotification/TokenNotification";
 import imageCustom from "../../../assets/images/custom2.jpg";
+import useWebsiteTitle from "../../../hooks/useWebsiteTitle";
+import styles from "./CustomDrink.module.css";
 
 export default function CustomDrink(props) {
-  const [auth, setAuth] = useAuth();
+  const [auth] = useAuth();
   const [drink, setDrink] = useState({
     type: "any",
     power: "any",
     description: "Chciałbym dobrego drina.",
     price: "5",
   });
-  const [activeBill, setActiveBill] = useState([]);
+  const [activeBill, setActiveBill] = useState(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [tokenInactive, setTokenInactive] = useState(false);
   const [toastActive, setToastActive] = useState(false);
-  const inputStyle = { padding: "0.7rem" };
+  useWebsiteTitle("Własny drink");
 
   const fetchBill = async () => {
     try {
@@ -61,7 +63,12 @@ export default function CustomDrink(props) {
       const items = {
         name: "Custom",
         price: drink.price,
+        quantity: "1",
         status: "3",
+        drinkId: "custom",
+        type: drink.type,
+        power: drink.power,
+        description: drink.description,
         user: auth.userId,
       };
       try {
@@ -94,16 +101,29 @@ export default function CustomDrink(props) {
 
   const handleInput = (value, field) => {
     if (field === "price") {
-      if (parseInt(value) > 30) {
+      if (value === "") {
         setDrink((prevState) => ({
           ...prevState,
-          [field]: "30",
+          [field]: "",
         }));
       } else {
-        setDrink((prevState) => ({
-          ...prevState,
-          [field]: parseInt(value, 10).toString(),
-        }));
+        const parsedPrice = parseInt(value, 10);
+        if (Number.isNaN(parsedPrice)) {
+          setDrink((prevState) => ({
+            ...prevState,
+            [field]: "",
+          }));
+        } else if (parsedPrice > 50) {
+          setDrink((prevState) => ({
+            ...prevState,
+            [field]: "50",
+          }));
+        } else {
+          setDrink((prevState) => ({
+            ...prevState,
+            [field]: parsedPrice.toString(),
+          }));
+        }
       }
     } else {
       setDrink((prevState) => ({ ...prevState, [field]: value }));
@@ -111,165 +131,185 @@ export default function CustomDrink(props) {
   };
 
   return loading ? (
-    <LoadingIcon />
+    <div className={styles.loading}>
+      <LoadingIcon />
+    </div>
   ) : (
-    <div className="card col-12 col-md-8 col-lg-6" style={{margin: 'auto', padding: 0}}>
-      <img
-        src={imageCustom}
-        className="card-img-top mx-auto border rounded"
-        style={{objectFit: "cover" }}
-        alt="..."
-      />
-      <h2
-        style={{ padding: "0.1rem" }}
-        className="card-title text-center card-header"
-      >
-        Custom Cocktail
-      </h2>
-      <div style={inputStyle} className="card-body">
-        <p className="card-text">
-          <b style={{ fontSize: "0.9rem" }}>
-            Postaramy się stworzyć drinka według twoich upodobań! Wybierz
-            możliwe opcje i opisz nam jakiego drinka chciałbyś otrzymać a
-            zrobimy co w naszej mocy żeby ci przypasował. Pamiętaj żeby
-            dopasować cenę do twoich wymagań.
-          </b>
-        </p>
-      </div>
+    <main className={`container ${styles.page}`}>
+      <header className={styles.intro}>
+        <div>
+          <p className={styles.eyebrow}>DRINK NA ZAMÓWIENIE</p>
+          <h1>Zaprojektuj własny smak.</h1>
+          <p className={styles.introText}>
+            Podaj swoje preferencje, wybierz budżet i zostaw resztę barowi.
+          </p>
+        </div>
+      </header>
 
-      <ul
-        style={{ fontSize: "0.9rem" }}
-        className="list-group list-group-flush"
-      >
-        <li className="list-group-item" style={inputStyle}>
-          <div class="input-group">
-            <div class="input-group-prepend">
-              <label class="input-group-text">Typ Drinka</label>
-            </div>
-            <select class="custom-select" value={drink.type} onChange={(e) => {
-                handleInput(e.target.value, "type");
-              }}>
-              <option value="any">Dowolny</option>
-              <option value="shot">Shot</option>
-              <option value="short">Short</option>
-              <option value="long">Long</option>
-            </select>
+      <div className={styles.builder}>
+        <aside className={styles.preview}>
+          <div className={styles.imageWrap}>
+            <img src={imageCustom} alt="Własny drink" />
+            <div className={styles.imageShade} aria-hidden="true" />
+            <p className={styles.previewLabel}>TWÓJ PROJEKT</p>
+            <h2>Custom Cocktail</h2>
           </div>
-        </li>
-        <li className="list-group-item" style={inputStyle}>
-          <div class="input-group">
-            <div class="input-group-prepend">
-              <label class="input-group-text">Stężnie alkoholu</label>
-            </div>
-            <select class="custom-select" value={drink.power} onChange={(e) => {
-                handleInput(e.target.value, "power");
-              }}>
-              <option value="any">Dowolne</option>
-              <option value="high">Duże</option>
-              <option value="midium">Średnie</option>
-              <option value="low">Małe</option>
-            </select>
-          </div>
-        </li>
-        <li className="list-group-item" style={inputStyle}>
-          <label className="input-group-text">
-            <span className="ml-5">Opisz co chciałbyś dostać</span>
-          </label>
-          <textarea
-            value={drink.description}
-            className="form-control"
-            onChange={(e) => {
-              handleInput(e.target.value, "description");
-            }}
-          ></textarea>
-        </li>
-        <li className="list-group-item" style={inputStyle}>
-          <div class="input-group">
-            <div class="input-group-prepend">
-              <label class="input-group-text">Ile chcesz za to zapłacić</label>
-            </div>
-            <input
-              value={drink.price}
-              onChange={(e) => {
-                handleInput(e.target.value, "price");
-              }}
-              type="number"
-              min="5"
-              max="30"
-              className="form-control"
-            />
-            <div class="input-group-append">
-              <label class="input-group-text">zł</label>
-            </div>
-          </div>
-          { (parseInt(drink.price) < 5 || drink.price === "NaN") && (<div style={{padding: "0.5rem"}} className="alert alert-danger text-center mb-0 mt-1">Minimalna cena to 5zł</div>)}
-        </li>
-      </ul>
 
-      <div className="card-body" style={inputStyle}>
-        <p style={{ fontSize: "0.9rem" }} className="card-text">
-          {!error && message ? (
-            <span
-              style={{
-                fontSize: "0.8rem",
-                alignItems: "center",
-                textAlign: "center",
-              }}
-              className="alert alert-success d-flex justify-content-center"
-            >
-              {message}
-            </span>
-          ) : auth ? (
-            activeBill && activeBill.status === "1" ? (
-              <span
-                style={{
-                  fontSize: "0.8rem",
-                  alignItems: "center",
-                  textAlign: "center",
-                }}
-                className="alert alert-success d-flex justify-content-center"
-              >
-                Masz otwarty rachunek! Możesz zamówić produkt.
-              </span>
-            ) : (
-              <span
-                style={{
-                  fontSize: "0.8rem",
-                  alignItems: "center",
-                  textAlign: "center",
-                }}
-                className="alert alert-warning d-flex justify-content-center"
-              >
-                Nie masz otwartego rachunku. Otwórz go w opcjach profilu.
-              </span>
-            )
-          ) : (
-            <span
-              style={{
-                fontSize: "0.8rem",
-                alignItems: "center",
-                textAlign: "center",
-              }}
-              className="alert alert-danger d-flex justify-content-center"
-            >
-              Musisz być zalogowany żeby dodać produkt do rachunku!
-            </span>
-          )}
-        </p>
-        {auth && activeBill && (
-          <div className="d-flex align-items-stretch">
-            <ModalNotificationButton
-              style={{ fontSize: "0.9rem" }}
-              disabled={parseInt(drink.price) < 5 || drink.price === "NaN"}
-              width="100"
-              buttonText="Zamów drinka!"
-              confirmation="Oczywiście!"
-              message={`Czy na pewno chcesz poprosić o zrobienie tego drinka?`}
-              buttonColor="primary"
-              onConfirm={handleAddToBill}
-            />
+          <div className={styles.previewDetails}>
+            <div>
+              <span>Typ</span>
+              <strong>
+                {drink.type === "any"
+                  ? "Dowolny"
+                  : drink.type === "shot"
+                  ? "Shot"
+                  : drink.type === "short"
+                  ? "Short"
+                  : "Long"}
+              </strong>
+            </div>
+            <div>
+              <span>Stężenie</span>
+              <strong>
+                {drink.power === "any"
+                  ? "Dowolne"
+                  : drink.power === "high"
+                  ? "Duże"
+                  : drink.power === "midium"
+                  ? "Średnie"
+                  : "Małe"}
+              </strong>
+            </div>
+            <div>
+              <span>Budżet</span>
+              <strong>{drink.price || "—"} zł</strong>
+            </div>
           </div>
-        )}
+        </aside>
+
+        <section className={styles.formPanel}>
+          <div className={styles.formHeader}>
+            <div>
+              <p className={styles.panelEyebrow}>USTAWIENIA</p>
+              <h2>Co lubisz najbardziej?</h2>
+            </div>
+          </div>
+
+          <div className={styles.form}>
+            <div className="row">
+              <div className="col-12 col-md-6">
+                <label htmlFor="custom-drink-type" className={styles.fieldLabel}>
+                  Typ drinka
+                </label>
+                <select
+                  id="custom-drink-type"
+                  className={`custom-select ${styles.field}`}
+                  value={drink.type}
+                  onChange={(e) => handleInput(e.target.value, "type")}
+                >
+                  <option value="any">Dowolny</option>
+                  <option value="shot">Shot</option>
+                  <option value="short">Short</option>
+                  <option value="long">Long</option>
+                </select>
+              </div>
+
+              <div className="col-12 col-md-6">
+                <label htmlFor="custom-drink-power" className={styles.fieldLabel}>
+                  Stężenie alkoholu
+                </label>
+                <select
+                  id="custom-drink-power"
+                  className={`custom-select ${styles.field}`}
+                  value={drink.power}
+                  onChange={(e) => handleInput(e.target.value, "power")}
+                >
+                  <option value="any">Dowolne</option>
+                  <option value="high">Duże</option>
+                  <option value="midium">Średnie</option>
+                  <option value="low">Małe</option>
+                </select>
+              </div>
+            </div>
+
+            <div className={styles.descriptionField}>
+              <div className={styles.fieldHeading}>
+                <label htmlFor="custom-drink-description" className={styles.fieldLabel}>
+                  Opis preferencji
+                </label>
+                <span>{drink.description.length} znaków</span>
+              </div>
+              <textarea
+                id="custom-drink-description"
+                className={`form-control ${styles.textarea}`}
+                value={drink.description}
+                placeholder="Np. chce coś świeżego, lekko słodkiego i bez zbyt mocnego alkoholu..."
+                onChange={(e) => handleInput(e.target.value, "description")}
+              />
+            </div>
+
+            <div className={styles.budgetRow}>
+              <div>
+                <label htmlFor="custom-drink-price" className={styles.fieldLabel}>
+                  Budżet
+                </label>
+                <div className={styles.priceInput}>
+                  <input
+                    id="custom-drink-price"
+                    value={drink.price}
+                    onChange={(e) => handleInput(e.target.value, "price")}
+                    type="number"
+                    min="5"
+                    max="50"
+                    className="form-control"
+                  />
+                  <span>zł</span>
+                </div>
+              </div>
+              <p>Zakres: 5–50 zł</p>
+            </div>
+
+            {(parseInt(drink.price) < 5 || drink.price === "NaN" || drink.price === "") && (
+              <p className={styles.priceError} role="alert">
+                Minimalna cena to 5 zł.
+              </p>
+            )}
+
+            <div className={styles.orderStatus}>
+              {!error && message ? (
+                <p className={styles.statusSuccess}>{message}</p>
+              ) : auth ? (
+                activeBill && activeBill.status === "1" ? (
+                  <p className={styles.statusSuccess}>
+                    Masz otwarty rachunek i możesz złożyć zamówienie.
+                  </p>
+                ) : (
+                  <p className={styles.statusWarning}>
+                    Nie masz otwartego rachunku. Otwórz go w profilu.
+                  </p>
+                )
+              ) : (
+                <p className={styles.statusDanger}>
+                  Zaloguj się, aby zamówić własnego drinka.
+                </p>
+              )}
+            </div>
+
+            {auth && activeBill && activeBill.status === "1" && (
+              <div className={styles.orderAction}>
+                <ModalNotificationButton
+                  disabled={parseInt(drink.price) < 5 || drink.price === "NaN" || drink.price === ""}
+                  width="100"
+                  buttonText="Zamów własnego drinka"
+                  confirmation="Zamawiam"
+                  message="Czy na pewno chcesz poprosić o przygotowanie tego drinka?"
+                  buttonColor="primary"
+                  onConfirm={handleAddToBill}
+                />
+              </div>
+            )}
+          </div>
+        </section>
       </div>
       <ModalNotification
         showNotification={toastActive}
@@ -287,6 +327,6 @@ export default function CustomDrink(props) {
           setTokenInactive(false);
         }}
       />
-    </div>
+    </main>
   );
 }

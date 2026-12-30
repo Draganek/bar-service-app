@@ -145,7 +145,7 @@ export default function RandomDrink(props) {
       </header>
 
       <div className={`row ${styles.contentRow}`}>
-        <div className={`col-12 col-lg-4 mb-3 ${styles.controlsColumn}`}>
+        <div className={`col-12 col-lg-4 ${styles.controlsColumn}`}>
           <section className={styles.controls}>
             <p className={styles.panelEyebrow}>USTAWIENIA</p>
             <h2>Na co masz ochotę?</h2>
@@ -175,30 +175,19 @@ export default function RandomDrink(props) {
                 Brak drinków w wybranej kategorii.
               </p>
             )}
-
-            <button
-              onClick={handleClick}
-              className={`btn btn-primary btn-lg btn-block ${styles.drawButton}`}
-              disabled={loadingDrink || !cocktails.length}
-            >
-              {loadingDrink ? "Losowanie w toku..." : "Losuj drinka"}
-            </button>
             <p className={styles.helperText}>
               W każdej chwili możesz zmienić kategorię i spróbować ponownie.
             </p>
           </section>
         </div>
 
-        <div className={`col-12 col-lg-8 mb-3 ${styles.resultColumn}`}>
+        <div className={`col-12 col-lg-8 ${styles.resultColumn}`}>
           <section className={styles.result}>
             <div className={styles.resultHeader}>
               <div>
                 <p className={styles.panelEyebrow}>TWOJA PROPOZYCJA</p>
-                <h2>{loadingDrink ? "Szukamy czegoś dobrego" : "Wynik losowania"}</h2>
+                <h2 className={styles.resultStatus}>{loadingDrink ? "Szukamy czegoś dobrego" : "Wynik losowania"}</h2>
               </div>
-              <span className={styles.resultStatus}>
-                {loadingDrink ? "Losujemy" : drawtedDrink ? "Gotowe" : "Czekamy"}
-              </span>
             </div>
 
             <div className={styles.resultBody}>
@@ -223,6 +212,16 @@ export default function RandomDrink(props) {
                   <p>Twoja propozycja pojawi się tutaj.</p>
                 </div>
               )}
+            </div>
+
+            <div className={styles.resultFooter}>
+              <button
+                onClick={handleClick}
+                className={`btn btn-primary btn-lg ${styles.drawButton}`}
+                disabled={loadingDrink || !cocktails.length}
+              >
+                {loadingDrink ? "Losowanie w toku..." : "Losuj drinka"}
+              </button>
             </div>
           </section>
         </div>

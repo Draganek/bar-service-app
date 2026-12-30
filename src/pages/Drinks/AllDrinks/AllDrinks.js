@@ -4,6 +4,22 @@ import { objectToArrayWithId } from "../../../helpers/objects";
 import DrinkCard from "../DrinkCard/DrinkCard";
 import LoadingIcon from "../../../UI/LoadingIcon/LoadingIcon";
 import useAuth from "../../../hooks/useAuth";
+import useWebsiteTitle from "../../../hooks/useWebsiteTitle";
+import styles from "./AllDrinks.module.css";
+
+const getCocktailCountLabel = (count) => {
+  if (count === 1) {
+    return "drink";
+  }
+  if (
+    count % 10 >= 2 &&
+    count % 10 <= 4 &&
+    (count % 100 < 12 || count % 100 > 14)
+  ) {
+    return "drinki";
+  }
+  return "drinków";
+};
 
 export default function AllDrinks(props) {
   const [auth] = useAuth();
@@ -16,6 +32,8 @@ export default function AllDrinks(props) {
   const [sorting, setSorting] = useState('old');
   const [activeBill, setActiveBill] = useState(null);
   const [billError, setBillError] = useState("");
+
+  useWebsiteTitle("Karta drinków");
 
   const fetchDrinks = async () => {
     try {
@@ -111,79 +129,129 @@ export default function AllDrinks(props) {
   }, [userId]);
 
   return (
-    <div>
+    <main className={styles.page}>
+      <header className={styles.intro}>
+        <div>
+          <p className={styles.eyebrow}>DRAGAN BAR / KARTA</p>
+          <h1>Znajdź swój kolejny ulubiony drink.</h1>
+          <p className={styles.introText}>
+            Przeglądaj menu, wybierz kategorię i znajdź coś na swój nastrój.
+          </p>
+        </div>
+      </header>
+
       {billError && (
         <div className="alert alert-danger" role="alert">
           {billError}
         </div>
       )}
-      <div className="input-group mb-2">
-        <input
-          type="text"
-          className="form-control"
-          placeholder="Wyszukaj"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-      <div className="input-group mb-3">
-        <div className="input-group-prepend">
-          <label style={{ fontSize: "0.9rem" }} className="input-group-text">Typ</label>
+
+      <section className={styles.filters} aria-label="Filtrowanie menu">
+        <div className={styles.searchField}>
+          <span className={styles.searchIcon} aria-hidden="true">
+            <svg viewBox="0 0 20 20">
+              <circle cx="8.5" cy="8.5" r="5.5" />
+              <path d="m13 13 4 4" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            aria-label="Wyszukaj drinka"
+            placeholder="Wyszukaj po nazwie..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          {search && (
+            <button
+              type="button"
+              className={styles.clearSearch}
+              aria-label="Wyczyść wyszukiwanie"
+              onClick={() => setSearch("")}
+            >
+              ×
+            </button>
+          )}
         </div>
-        <select
-          value={cocktailsType}
-          onChange={(e) => setCoctailsType(e.target.value)}
-          className="custom-select"
-          style={{ fontSize: "0.9rem" }}
-        >
-          <option value="0">Każdy</option>
-          <option value="shot">Shot</option>
-          <option value="short">Short</option>
-          <option value="long">Long</option>
-          <option value="premium">Premium</option>
-        </select>
-        <div className="input-group-prepend">
-          <label style={{ fontSize: "0.9rem" }} className="input-group-text">Sortuj</label>
+
+        <div className={styles.filterSelects}>
+          <label className={styles.selectField}>
+            <span>Typ drinka</span>
+            <select
+              value={cocktailsType}
+              onChange={(e) => setCoctailsType(e.target.value)}
+              className="custom-select"
+            >
+              <option value="0">Wszystkie typy</option>
+              <option value="shot">Shot</option>
+              <option value="short">Short</option>
+              <option value="long">Long</option>
+              <option value="premium">Premium</option>
+            </select>
+          </label>
+
+          <label className={styles.selectField}>
+            <span>Sortuj według</span>
+            <select
+              value={sorting}
+              onChange={(e) => setSorting(e.target.value)}
+              className="custom-select"
+            >
+              <option value="old">Najstarsze</option>
+              <option value="new">Najnowsze</option>
+              <option value="cheap">Najtańsze</option>
+              <option value="expensive">Najdroższe</option>
+              <option value="rating">Najwyżej oceniane</option>
+            </select>
+          </label>
         </div>
-        <select
-          value={sorting}
-          onChange={(e) => setSorting(e.target.value)}
-          className="custom-select"
-          style={{ fontSize: "0.9rem" }}
-        >
-          <option value="old">Najstarsze</option>
-          <option value="new">Najnowsze</option>
-          <option value="cheap">Najtańsze</option>
-          <option value="expensive">Najdroższe</option>
-          <option value="rating">Ocena</option>
-        </select>
+      </section>
+
+      <div className={styles.resultsHeading}>
+        <h2>Nasze menu</h2>
+        {!loading && (
+          <span>
+            {cocktails.length} {getCocktailCountLabel(cocktails.length)}
+          </span>
+        )}
       </div>
 
       {loading ? (
-        <LoadingIcon />
+        <div className={styles.loading}>
+          <LoadingIcon />
+        </div>
+      ) : cocktails.length > 0 ? (
+        <div className={styles.drinkGrid}>
+          {cocktails.map((drink) => (
+            <DrinkCard
+              key={drink.id}
+              drink={drink}
+              link={`/drinks/show/${drink.id}`}
+              activeBill={activeBill}
+            />
+          ))}
+        </div>
       ) : (
-        <div
-          className="card-group"
-          style={{ display: "flex", flexWrap: "wrap" }}
-        >
-          {cocktails &&
-            cocktails.map((drink) => (
-              <div className="col-6 col-md-3 col-lg-2 d-flex flex-column p-0" key={drink.id}>
-              <DrinkCard
-                key={drink.id}
-                drink={drink}
-                link={`/drinks/show/${drink.id}`}
-                activeBill={activeBill}
-                style={{ height: "10rem", objectFit: "cover",  }}
-              />
-              </div>
-            ))}
-          {cocktails.length === 0 && (<div className="alert alert-warning w-100 text-center" role="alert">
-            Brak drinków do wyświetlenia
-          </div>
-          )}
+        <div className={styles.emptyState}>
+          <span className={styles.emptyIcon} aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m15.5 15.5 5 5" />
+            </svg>
+          </span>
+          <h3>Nie znaleziono drinków</h3>
+          <p>Spróbuj zmienić wyszukiwaną frazę lub wybrać inną kategorię.</p>
+          <button
+            type="button"
+            className={styles.resetButton}
+            onClick={() => {
+              setSearch("");
+              setCoctailsType("0");
+            }}
+          >
+            Wyczyść filtry
+          </button>
         </div>
       )}
-    </div>
+    </main>
   );
 }

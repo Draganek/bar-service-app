@@ -1,0 +1,400 @@
+.page {
+  max-width: 76rem;
+  padding-bottom: 1rem;
+}
+
+.loading {
+  display: flex;
+  min-height: 18rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro {
+  margin-bottom: 1.25rem;
+  padding: 1.35rem 1.5rem;
+  border: 1px solid #dee2e6;
+  border-left: 4px solid #6c757d;
+  border-radius: 0.35rem;
+  background: #f8f9fa;
+}
+
+.eyebrow,
+.panelEyebrow {
+  margin-bottom: 0.45rem;
+  color: #6c757d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.intro h1 {
+  margin-bottom: 0.35rem;
+  color: #343a40;
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.introText {
+  margin-bottom: 0;
+  color: #6c757d;
+  line-height: 1.55;
+}
+
+.builder {
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.75fr) minmax(0, 1.25fr);
+  overflow: hidden;
+  border: 1px solid #dee2e6;
+  border-radius: 0.35rem;
+  background: #fff;
+  box-shadow: 0 0.35rem 1.1rem rgba(33, 37, 41, 0.07);
+}
+
+.preview {
+  border-right: 1px solid #dee2e6;
+  background: #f8f9fa;
+}
+
+.imageWrap {
+  position: relative;
+  height: 22rem;
+  overflow: hidden;
+  background: #fff;
+}
+
+.imageWrap img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.imageShade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 62%;
+  background: linear-gradient(to bottom, transparent, rgba(33, 37, 41, 0.86));
+}
+
+.previewLabel {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  margin: 0;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(33, 37, 41, 0.58);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.imageWrap h2 {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.15rem;
+  left: 1.25rem;
+  margin: 0;
+  color: #fff;
+  font-size: 1.55rem;
+  font-weight: 700;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.previewDetails {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid #dee2e6;
+  background: #fff;
+}
+
+.previewDetails div {
+  min-width: 0;
+  padding: 1rem 0.75rem;
+  text-align: center;
+}
+
+.previewDetails div + div {
+  border-left: 1px solid #e9ecef;
+}
+
+.previewDetails span,
+.previewDetails strong {
+  display: block;
+}
+
+.previewDetails span {
+  margin-bottom: 0.25rem;
+  color: #6c757d;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.previewDetails strong {
+  overflow: hidden;
+  color: #343a40;
+  font-size: 0.86rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.formPanel {
+  background: #fff;
+}
+
+.formHeader {
+  display: flex;
+  min-height: 5.25rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.5rem;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.formHeader h2 {
+  margin: 0;
+  color: #343a40;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.form {
+  padding: 1.35rem 1.5rem 1.5rem;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: #495057;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.field {
+  height: calc(2.75rem + 2px);
+  border-radius: 0.35rem;
+  border-color: #ced4da;
+  color: #343a40;
+}
+
+.field:focus {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.18);
+}
+
+.descriptionField {
+  margin-top: 1.25rem;
+}
+
+.fieldHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fieldHeading span {
+  margin-bottom: 0.45rem;
+  color: #adb5bd;
+  font-size: 0.72rem;
+}
+
+.textarea {
+  min-height: 8.5rem;
+  resize: vertical;
+  border-radius: 0.35rem;
+  border-color: #ced4da;
+  color: #343a40;
+  line-height: 1.55;
+}
+
+.textarea:focus {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.18);
+}
+
+.budgetRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.budgetRow > div {
+  width: 11rem;
+}
+
+.budgetRow > p {
+  margin: 0 0 0.55rem;
+  color: #6c757d;
+  font-size: 0.78rem;
+}
+
+.priceInput {
+  display: grid;
+  grid-template-columns: 1fr 2.5rem;
+  overflow: hidden;
+  border: 1px solid #ced4da;
+  border-radius: 0.35rem;
+  background: #fff;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.priceInput:focus-within {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.18);
+}
+
+.priceInput input {
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+  box-shadow: none;
+}
+
+.priceInput input:focus {
+  border: 0;
+  box-shadow: none;
+}
+
+.priceInput span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid #ced4da;
+  background: #f8f9fa;
+  color: #495057;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.priceError {
+  margin: 0.45rem 0 0;
+  color: #dc3545;
+  font-size: 0.78rem;
+  text-align: right;
+}
+
+.orderStatus {
+  margin-top: 1.25rem;
+}
+
+.orderStatus p {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.35rem;
+  border: 1px solid;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.statusSuccess {
+  border-color: #c3e6cb !important;
+  background: #f0f9f2;
+  color: #155724;
+}
+
+.statusWarning {
+  border-color: #ffeeba !important;
+  background: #fffaf0;
+  color: #856404;
+}
+
+.statusDanger {
+  border-color: #f5c6cb !important;
+  background: #fff5f5;
+  color: #721c24;
+}
+
+.orderAction {
+  margin-top: 0.75rem;
+}
+
+.orderAction :global(.btn) {
+  min-height: 2.85rem;
+  border-radius: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  box-shadow: 0 0.35rem 0.8rem rgba(0, 123, 255, 0.14);
+}
+
+@media (max-width: 991.98px) {
+  .builder {
+    grid-template-columns: minmax(14rem, 0.65fr) minmax(0, 1.35fr);
+  }
+
+  .imageWrap {
+    height: 19rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .builder {
+    grid-template-columns: 1fr;
+  }
+
+  .preview {
+    border-right: 0;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .imageWrap {
+    height: 16rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .page {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+
+  .intro {
+    padding: 1.15rem;
+  }
+
+  .intro h1 {
+    font-size: 1.65rem;
+  }
+
+  .imageWrap {
+    height: 13.5rem;
+  }
+
+  .previewDetails div {
+    padding: 0.75rem 0.35rem;
+  }
+
+  .formHeader {
+    padding: 1rem;
+  }
+
+  .form {
+    padding: 1.15rem 1rem;
+  }
+
+  .field {
+    margin-bottom: 0.9rem;
+  }
+
+  .descriptionField {
+    margin-top: 0.25rem;
+  }
+
+  .budgetRow {
+    align-items: flex-end;
+  }
+
+  .budgetRow > div {
+    width: 9.5rem;
+  }
+}
+

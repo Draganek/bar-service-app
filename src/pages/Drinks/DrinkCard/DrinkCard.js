@@ -114,7 +114,7 @@ export default function DrinkCard({ drink, link, style, activeBill }) {
               xmlns="http://www.w3.org/2000/svg"
               width="16"
               height="16"
-              viewBox="0 2 18 16"
+              viewBox="0 0 18 18"
               aria-hidden="true"
             >
               <path
@@ -128,22 +128,19 @@ export default function DrinkCard({ drink, link, style, activeBill }) {
             className={styles.priceBadge}
             aria-label={`Cena: ${drink.price} zł`}
           >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <circle
-                cx="8"
-                cy="8"
-                r="6.25"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-              />
-              <path
-                d="M10.3 5.8c-.4-.4-1-.6-1.8-.6-1.1 0-1.9.5-1.9 1.3 0 1.9 3.8 1 3.8 3 0 .8-.9 1.5-2.1 1.5-.9 0-1.6-.3-2.1-.8M8.2 4.2v7.6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-              />
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 3.5h10.5a1 1 0 0 1 1 1v8M3.5 5.5h11a1 1 0 0 1 1 1v8" />
+              <rect x="2.5" y="7.5" width="13.5" height="8.5" rx="1.3" />
+              <path d="M5.2 9a1.2 1.2 0 0 1-1 1v3.5a1.2 1.2 0 0 1 1 1m8.1-5.5a1.2 1.2 0 0 0 1 1v3.5a1.2 1.2 0 0 0-1 1" />
+              <circle cx="9.25" cy="11.75" r="1.6" />
             </svg>
             <span>{drink.price} zł</span>
           </figcaption>
