@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { getDrinkImageUrl } from "../../../helpers/cloudinary";
 import axios from "../../../axios";
@@ -8,9 +8,12 @@ import ModalNotificationButton from "../../../components/ModalNotificationButton
 import ModalNotification from "../../../components/ModalNotification/ModalNotification";
 import TokenNotification from "../../../components/TokenNotification/TokenNotification";
 import styles from "./DrinkCard.module.css";
+import OptionsContext from "../../../context/optionsContext";
+import HiddenPriceIcon from "../../../components/HiddenPriceIcon/HiddenPriceIcon";
 
 export default function DrinkCard({ drink, link, style, activeBill }) {
   const [auth] = useAuth();
+  const { showPrices } = useContext(OptionsContext);
   const canViewAmounts = Boolean(auth && Number(auth.perm) > 0);
   const [quantity, setQuantity] = useState("1");
   const [toastActive, setToastActive] = useState(false);
@@ -101,7 +104,7 @@ export default function DrinkCard({ drink, link, style, activeBill }) {
 
   return (
     <>
-      <div className={`card d-flex flex-column h-100 ${styles.drinkCard}`}>
+      <div className={`card d-flex flex-column h-100 ${styles.drinkCard} ${style || ""}`}>
         <figure className={styles.imageWrap}>
           <img
             src={getDrinkImageUrl(drink)}
@@ -126,7 +129,9 @@ export default function DrinkCard({ drink, link, style, activeBill }) {
           </figcaption>
           <figcaption
             className={styles.priceBadge}
-            aria-label={`Cena: ${drink.price} zł`}
+            aria-label={
+              showPrices ? `Cena: ${drink.price} zł` : "Cena ukryta"
+            }
           >
             <svg
               viewBox="0 0 20 20"
@@ -142,7 +147,9 @@ export default function DrinkCard({ drink, link, style, activeBill }) {
               <path d="M5.2 9a1.2 1.2 0 0 1-1 1v3.5a1.2 1.2 0 0 1 1 1m8.1-5.5a1.2 1.2 0 0 0 1 1v3.5a1.2 1.2 0 0 0-1 1" />
               <circle cx="9.25" cy="11.75" r="1.6" />
             </svg>
-            <span>{drink.price} zł</span>
+            <span>
+              {showPrices ? `${drink.price} zł` : <HiddenPriceIcon />}
+            </span>
           </figcaption>
           <h3 className={styles.imageTitle}>{drink.name}</h3>
         </figure>

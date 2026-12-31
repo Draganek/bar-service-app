@@ -106,7 +106,7 @@ function Menu() {
           className={style.menuLink}
           activeClassName={style.menuLinkActive}
         >
-          Drinki
+          <span className={style.menuLinkLabel}>Drinki</span>
         </NavLink>
       </div>
 
@@ -118,7 +118,7 @@ function Menu() {
             className={`${style.menuLink} ${link.login ? style.loginLink : ""}`}
             activeClassName={style.menuLinkActive}
           >
-            {link.label}
+            <span className={style.menuLinkLabel}>{link.label}</span>
           </NavLink>
         ))}
       </div>
@@ -185,7 +185,7 @@ function Menu() {
                 activeClassName={style.drawerLinkActive}
                 onClick={closeMenu}
               >
-                {link.label}
+                <span className={style.drawerLinkLabel}>{link.label}</span>
               </NavLink>
             ))}
           </div>

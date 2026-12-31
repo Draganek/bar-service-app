@@ -1,6 +1,9 @@
 .page {
   width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
   padding: 1.25rem 1rem 2rem;
+  box-sizing: border-box;
   color: #343a40;
 }
 
@@ -300,7 +303,7 @@
 
 @media (max-width: 575.98px) {
   .page {
-    padding: 0.75rem 0.6rem 1.5rem;
+    padding: 0.75rem 1rem 1.5rem;
   }
 
   .intro {

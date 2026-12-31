@@ -1,6 +1,7 @@
 import { Route, Switch, NavLink, useRouteMatch } from 'react-router-dom'
 import useAuth from "../../../hooks/useAuth";
 import SetPermissions from './SetPermissions/SetPermissions';
+import Settings from './Settings/Settings';
 
 export default function Services(props) {
     const { path, url } = useRouteMatch();
@@ -31,13 +32,16 @@ export default function Services(props) {
                     <li className="nav-item">
                         <NavLink className="nav-link" exact to={`${url}`}>Uprawnienia</NavLink>
                     </li>
+                    <li className="nav-item">
+                        <NavLink className="nav-link" to={`${url}/settings`}>Ustawienia</NavLink>
+                    </li>
 
                 </ul>
                 <div className="pt-4">
 
                     <Switch>
-
-                        <Route path={`${path}`} component={SetPermissions} />
+                        <Route exact path={`${path}/settings`} component={Settings} />
+                        <Route exact path={`${path}`} component={SetPermissions} />
 
                     </Switch>
 

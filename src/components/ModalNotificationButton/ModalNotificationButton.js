@@ -12,7 +12,8 @@ const ModalNotificationButton = ({
   message,
   tittle = "Uwaga",
   buttonText,
-  buttonColor = "danger"
+  buttonColor = "danger",
+  dialogClassName
 }) => {
   const [showModal, setShowModal] = useState(false);
 
@@ -29,7 +30,11 @@ const ModalNotificationButton = ({
       <Button style={style} disabled={disabled} variant={`btn ${small && "btn btn-sm"} btn-${buttonColor} w-${width}`} onClick={handleShow}>
         {buttonText}
       </Button>
-      <Modal show={showModal} onHide={handleClose}>
+      <Modal
+        show={showModal}
+        onHide={handleClose}
+        dialogClassName={dialogClassName}
+      >
         <Modal.Header>
           <Modal.Title className="text-danger">{tittle}</Modal.Title>
         </Modal.Header>

@@ -11,7 +11,8 @@ const ModalNotification = ({
   closeButtonColor = "warning",
   message,
   tittle = "Uwaga",
-  tittleColor = "danger"
+  tittleColor = "danger",
+  dialogClassName
 }) => {
 
   const handleClose = () => onClose();
@@ -23,7 +24,11 @@ const ModalNotification = ({
 
   return (
     <>
-      <Modal show={showNotification} onHide={handleClose}>
+      <Modal
+        show={showNotification}
+        onHide={handleClose}
+        dialogClassName={dialogClassName}
+      >
         <Modal.Header>
           <Modal.Title className={`text-${tittleColor}`}>{tittle}</Modal.Title>
         </Modal.Header>

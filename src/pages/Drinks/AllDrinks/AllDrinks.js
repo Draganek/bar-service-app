@@ -49,30 +49,7 @@ export default function AllDrinks(props) {
     setLoading(false);
   };
 
-  const sortCocktails = (cocktails) => {
-
-    if (sorting === "new") {
-      return cocktails.reverse();
-    }
-    if (sorting === "cheap") {
-      return cocktails.sort((a, b) => Number(a.price) - Number(b.price));
-    }
-    if (sorting === "expensive") {
-      return cocktails.sort((a, b) => Number(b.price) - Number(a.price));
-    }
-    if (sorting === "rating") {
-      return cocktails.sort((a, b) => {
-        const ratingA = a.rating !== undefined ? Number(a.rating) : 0;
-        const ratingB = b.rating !== undefined ? Number(b.rating) : 0;
-        return ratingB - ratingA;
-      });
-    }
-    else {
-      return cocktails;
-    }
-  }
-
-  const SearchCocktails = () => {
+  useEffect(() => {
     let newCocktails = allCocktails.filter((drink) =>
       drink.name.toUpperCase().includes(search.toUpperCase())
     );
@@ -81,10 +58,23 @@ export default function AllDrinks(props) {
         drink.type.includes(cocktailsType)
       );
     }
-    setCoctails(sortCocktails(newCocktails));
-  };
 
-  useEffect(SearchCocktails, [search, cocktailsType, sorting]);
+    if (sorting === "new") {
+      newCocktails.reverse();
+    } else if (sorting === "cheap") {
+      newCocktails.sort((a, b) => Number(a.price) - Number(b.price));
+    } else if (sorting === "expensive") {
+      newCocktails.sort((a, b) => Number(b.price) - Number(a.price));
+    } else if (sorting === "rating") {
+      newCocktails.sort((a, b) => {
+        const ratingA = a.rating !== undefined ? Number(a.rating) : 0;
+        const ratingB = b.rating !== undefined ? Number(b.rating) : 0;
+        return ratingB - ratingA;
+      });
+    }
+
+    setCoctails(newCocktails);
+  }, [allCocktails, cocktailsType, search, sorting]);
 
   useEffect(() => {
     fetchDrinks();

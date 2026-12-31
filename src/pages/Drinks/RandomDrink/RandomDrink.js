@@ -103,21 +103,15 @@ export default function RandomDrink(props) {
     };
   }, [userId]);
 
-  const specifyCoctails = () => {
-
-    if (cocktailsType !== "0") {
-      const newCocktails = allCocktails.filter((drink) =>
-        drink.type.includes(cocktailsType)
-      );
-      setCoctails(newCocktails);
-    } else {
-      setCoctails(allCocktails)
-    }
-  };
-
   useEffect(() => {
-    specifyCoctails();
-  }, [cocktailsType]);
+    if (cocktailsType !== "0") {
+      setCoctails(allCocktails.filter((drink) =>
+        drink.type.includes(cocktailsType)
+      ));
+    } else {
+      setCoctails(allCocktails);
+    }
+  }, [allCocktails, cocktailsType]);
 
 
   return loading ? (
@@ -125,7 +119,7 @@ export default function RandomDrink(props) {
       <LoadingIcon />
     </div>
   ) : (
-    <div className={`container my-4 ${styles.page}`}>
+    <div className={styles.page}>
       {billError && (
         <div className="alert alert-danger" role="alert">
           {billError}
@@ -203,6 +197,7 @@ export default function RandomDrink(props) {
                     drink={drawtedDrink}
                     link={`/drinks/show/${drawtedDrink.id}`}
                     activeBill={activeBill}
+                    style={styles.resultDrinkCard}
                   />
                 </div>
               ) : (

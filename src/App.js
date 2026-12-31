@@ -1,4 +1,4 @@
-import React, { useReducer, lazy, Suspense } from 'react';
+import React, { useEffect, useReducer, useState, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Route, Switch } from 'react-router-dom'
 import './App.css';
 import Menu from './components/Layout/Menu/Menu';
@@ -24,9 +24,25 @@ import StafRoute from './hoc/StafRoute/StafRoute';
 import Bills from './pages/Bills/Bills';
 import Profile from './pages/Profile/Profile'
 import BillService from './pages/Services/Worker/Approvals/BillService/BillService'
+import OptionsContext from './context/optionsContext';
+import axios from './axios';
 
 function App() {
   const [state, dispatch] = useReducer(reducer, initialState);
+  const [showPrices, setShowPrices] = useState(true);
+
+  useEffect(() => {
+    axios
+      .get("/options/showPrices.json")
+      .then((response) => {
+        if (typeof response.data === "boolean") {
+          setShowPrices(response.data);
+        }
+      })
+      .catch((error) => {
+        console.error("Nie udało się pobrać ustawienia widoczności cen.", error);
+      });
+  }, []);
 
   const menu = <Menu />;
   const footer = <Footer />;
@@ -64,17 +80,19 @@ function App() {
         login: (user) => dispatch({ type: 'login', user }),
         logout: () => dispatch({ type: 'logout' })
       }}>
-        <ReducerContext.Provider value={{
-          state: state,
-          dispatch: dispatch
-        }}>
+        <OptionsContext.Provider value={{ showPrices, setShowPrices }}>
+          <ReducerContext.Provider value={{
+            state: state,
+            dispatch: dispatch
+          }}>
 
-          <Layout
-            menu={menu}
-            content={content}
-            footer={footer}
-          />
-        </ReducerContext.Provider>
+            <Layout
+              menu={menu}
+              content={content}
+              footer={footer}
+            />
+          </ReducerContext.Provider>
+        </OptionsContext.Provider>
       </AuthContext.Provider>
     </Router>
   );

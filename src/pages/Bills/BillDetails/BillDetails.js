@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import axios from "../../../axios";
 import {
   Link,
@@ -9,9 +9,12 @@ import { objectToArrayWithId } from "../../../helpers/objects";
 import LoadingIcon from "../../../UI/LoadingIcon/LoadingIcon";
 import useAuth from "../../../hooks/useAuth";
 import ModalNotification from "../../../components/ModalNotificationButton/ModalNotificationButton";
+import ModalDialog from "../../../components/ModalNotification/ModalNotification";
 import TokenNotification from "../../../components/TokenNotification/TokenNotification";
 import { getDrinkImageUrl } from "../../../helpers/cloudinary";
 import customDrinkImage from "../../../assets/images/custom2.jpg";
+import OptionsContext from "../../../context/optionsContext";
+import HiddenPriceIcon from "../../../components/HiddenPriceIcon/HiddenPriceIcon";
 import styles from "./BillDetails.module.css";
 
 const billStatuses = {
@@ -75,6 +78,7 @@ function DrinkOrderImage({ product, cocktails }) {
 const BillDetails = () => {
   const { id } = useParams();
   const [auth] = useAuth();
+  const { showPrices } = useContext(OptionsContext);
   const [bill, setBill] = useState([]);
   const [loading, setLoading] = useState(true);
   const history = useHistory();
@@ -83,6 +87,7 @@ const BillDetails = () => {
   const [orderSearch, setOrderSearch] = useState("");
   const [cocktails, setCocktails] = useState({});
   const [cocktailsError, setCocktailsError] = useState("");
+  const [customOrder, setCustomOrder] = useState(null);
 
   const fetchBill = async () => {
     try {
@@ -177,13 +182,18 @@ const BillDetails = () => {
     <div className={styles.orderActions}>
       <button
         type="button"
-        onClick={() => history.push(`/drinks/show/${product.drinkId}`)}
+        onClick={() =>
+          product.drinkId === "custom"
+            ? setCustomOrder(product)
+            : history.push(`/drinks/show/${product.drinkId}`)
+        }
         className={`btn btn-sm btn-primary ${styles.infoButton}`}
       >
         Info
       </button>
       {Number(product.status) === 3 && (
         <ModalNotification
+          dialogClassName={styles.modalDialog}
           small
           buttonText="Usuń"
           message={`Czy na pewno chcesz anulować zamówienie ${product.name}?`}
@@ -212,6 +222,7 @@ const BillDetails = () => {
             </span>
             {Number(bill.status) === 1 && bill.items && (
               <ModalNotification
+                dialogClassName={styles.modalDialog}
                 onConfirm={() => handleBill("3")}
                 buttonColor="warning"
                 message={
@@ -326,7 +337,11 @@ const BillDetails = () => {
                         </div>
                         <div className={styles.orderUnitPrice}>
                           <span>Cena / szt.</span>
-                          <strong>{formatPrice(product.price)} zł</strong>
+                          <strong aria-label={showPrices ? undefined : "Cena ukryta"}>
+                            {showPrices
+                              ? `${formatPrice(product.price)} zł`
+                              : <HiddenPriceIcon />}
+                          </strong>
                         </div>
                         {renderOrderActions(product)}
                       </article>
@@ -351,12 +366,18 @@ const BillDetails = () => {
           {Number(bill.tip) > 0 && (
             <div className={styles.tipRow}>
               <span>Napiwek</span>
-              <strong>{formatPrice(bill.tip)} zł</strong>
+              <strong aria-label={showPrices ? undefined : "Napiwek ukryty"}>
+                {showPrices
+                  ? `${formatPrice(bill.tip)} zł`
+                  : <HiddenPriceIcon />}
+              </strong>
             </div>
           )}
           <div className={styles.totalRow}>
             <span>Suma rachunku</span>
-            <strong>{formatPrice(total)} zł</strong>
+            <strong aria-label={showPrices ? undefined : "Suma rachunku ukryta"}>
+              {showPrices ? `${formatPrice(total)} zł` : <HiddenPriceIcon />}
+            </strong>
           </div>
         </footer>
       </section>
@@ -366,6 +387,66 @@ const BillDetails = () => {
         onClose={() => {
           setTokenInactive(false);
         }}
+      />
+      <ModalDialog
+        dialogClassName={styles.modalDialog}
+        showNotification={Boolean(customOrder)}
+        onClose={() => setCustomOrder(null)}
+        tittle="Szczegóły własnego drinka"
+        tittleColor="primary"
+        closeButtonMessage="Zamknij"
+        message={
+          customOrder && (
+            <div className={styles.customInfo}>
+              <div className={styles.customInfoRow}>
+                <b>Typ drinka</b>
+                <span>
+                  {{
+                    any: "Dowolny",
+                    shot: "Shot",
+                    short: "Short",
+                    long: "Long",
+                  }[customOrder.type] ||
+                    customOrder.type ||
+                    "—"}
+                </span>
+              </div>
+              <div className={styles.customInfoRow}>
+                <b>Stężenie alkoholu</b>
+                <span>
+                  {{
+                    any: "Dowolne",
+                    high: "Duże",
+                    midium: "Średnie",
+                    low: "Małe",
+                  }[customOrder.power] ||
+                    customOrder.power ||
+                    "—"}
+                </span>
+              </div>
+              <div className={styles.descriptionBlock}>
+                <b>Opis preferencji</b>
+                <p>{customOrder.description || "Brak opisu."}</p>
+              </div>
+              <div className={styles.customInfoRow}>
+                <b>Cena</b>
+                <span>
+                  {showPrices
+                    ? `${customOrder.price} zł`
+                    : (
+                      <span role="img" aria-label="Cena ukryta">
+                        <HiddenPriceIcon />
+                      </span>
+                    )}
+                </span>
+              </div>
+              <div className={styles.customInfoRow}>
+                <b>Ilość</b>
+                <span>{customOrder.quantity || 1}</span>
+              </div>
+            </div>
+          )
+        }
       />
     </main>
   );

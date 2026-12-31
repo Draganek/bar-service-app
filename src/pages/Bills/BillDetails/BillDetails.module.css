@@ -498,7 +498,112 @@
 
 .totalRow strong {
   color: #343a40;
-  font-size: 1.45rem;
+}
+
+.modalDialog {
+  width: calc(100% - 1rem);
+  max-width: 34rem;
+  margin: 0.5rem auto;
+}
+
+.modalDialog :global(.modal-content) {
+  display: flex;
+  max-height: calc(100vh - 1rem);
+  max-height: calc(100dvh - 1rem);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #d5d9de;
+  border-radius: 0.8rem;
+  box-shadow: 0 0.75rem 2rem rgba(26, 33, 40, 0.2);
+}
+
+.modalDialog :global(.modal-header) {
+  flex: 0 0 auto;
+  padding: 1rem 1.25rem;
+  border-bottom: 3px solid #a98238;
+  background: #343a40;
+}
+
+.modalDialog :global(.modal-title) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #fff !important;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.modalDialog :global(.modal-body) {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  padding: 1.25rem;
+  color: #343a40;
+  background: #f8f9fa;
+}
+
+.modalDialog :global(.modal-footer) {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid #dee2e6;
+  background: #fff;
+}
+
+.modalDialog :global(.modal-footer .btn) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.modalDialog :global(.modal-footer .btn-warning) {
+  border-color: #dee2e6;
+  color: #343a40;
+  background: #e9ecef;
+}
+
+.modalDialog :global(.modal-footer .btn-primary),
+.modalDialog :global(.modal-footer .btn-success) {
+  border-color: #9c762f;
+  color: #212529;
+  background: #d3b36a;
+}
+
+.customInfo {
+  display: grid;
+  gap: 0.7rem;
+  color: #30363c;
+}
+
+.customInfoRow {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid #d8dadd;
+}
+
+.customInfoRow b,
+.customInfoRow span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.customInfoRow span {
+  text-align: right;
+}
+
+.descriptionBlock {
+  padding: 0.2rem 0 0.55rem;
+}
+
+.descriptionBlock p {
+  margin: 0.4rem 0 0;
+  color: #555d64;
+  white-space: pre-wrap;
+  font-size: 0.9rem;
 }
 
 .closePrompt p {
@@ -532,6 +637,43 @@
   padding: 0.55rem 0.75rem;
   color: #495057;
   background: #e9ecef;
+}
+
+@media (max-width: 575.98px) {
+  .modalDialog {
+    width: calc(100% - 1rem);
+    max-width: none;
+    margin: 0.5rem auto;
+  }
+
+  .modalDialog :global(.modal-content) {
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .modalDialog :global(.modal-header),
+  .modalDialog :global(.modal-body) {
+    padding: 0.9rem 1rem;
+  }
+
+  .modalDialog :global(.modal-footer) {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 0.75rem 1rem;
+  }
+
+  .modalDialog :global(.modal-footer .btn) {
+    width: 100%;
+  }
+
+  .customInfoRow {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 0.6rem;
+  }
+
+  .closePrompt {
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (max-width: 767.98px) {

@@ -35,6 +35,7 @@ export default function Login(props) {
       const data = {
         email: res.data.email,
         token: res.data.idToken,
+        refreshToken: res.data.refreshToken,
         userId: res.data.localId,
         name: res.data.displayName,
       }

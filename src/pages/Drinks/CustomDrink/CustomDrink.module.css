@@ -1,6 +1,9 @@
 .page {
+  width: 100%;
   max-width: 76rem;
-  padding-bottom: 1rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+  box-sizing: border-box;
 }
 
 .loading {
@@ -11,15 +14,27 @@
 }
 
 .intro {
+  position: relative;
+  overflow: hidden;
   margin-bottom: 1.25rem;
-  padding: 1.35rem 1.5rem;
-  border: 1px solid #dee2e6;
-  border-left: 4px solid #6c757d;
-  border-radius: 0.35rem;
-  background: #f8f9fa;
+  padding: 2rem 2.25rem;
+  border: 1px solid #343a40;
+  border-left: 4px solid #a98238;
+  border-radius: 0.45rem;
+  background:
+    radial-gradient(circle at 88% 20%, rgba(169, 130, 56, 0.15), transparent 16rem),
+    #343a40;
+  box-shadow: 0 0.8rem 2rem rgba(33, 37, 41, 0.12);
 }
 
-.eyebrow,
+.eyebrow {
+  margin-bottom: 0.5rem;
+  color: #d3b36a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
 .panelEyebrow {
   margin-bottom: 0.45rem;
   color: #6c757d;
@@ -29,17 +44,21 @@
 }
 
 .intro h1 {
-  margin-bottom: 0.35rem;
-  color: #343a40;
-  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  max-width: 42rem;
+  margin: 0 0 0.55rem;
+  color: #fff;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
 }
 
 .introText {
+  max-width: 38rem;
   margin-bottom: 0;
-  color: #6c757d;
-  line-height: 1.55;
+  color: #dfe3e6;
+  font-size: 0.95rem;
+  line-height: 1.6;
 }
 
 .builder {
@@ -353,16 +372,20 @@
 
 @media (max-width: 575.98px) {
   .page {
-    padding-right: 0.5rem;
-    padding-left: 0.5rem;
+    padding: 0.75rem 1rem 1.5rem;
   }
 
   .intro {
-    padding: 1.15rem;
+    margin-bottom: 0.85rem;
+    padding: 1.4rem 1.15rem;
   }
 
   .intro h1 {
-    font-size: 1.65rem;
+    font-size: 1.8rem;
+  }
+
+  .introText {
+    font-size: 0.88rem;
   }
 
   .imageWrap {

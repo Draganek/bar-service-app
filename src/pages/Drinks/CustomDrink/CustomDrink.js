@@ -1,5 +1,5 @@
 import React from "react";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import useAuth from "../../../hooks/useAuth";
 import axios from "../../../axios";
 import ModalNotificationButton from "../../../components/ModalNotificationButton/ModalNotificationButton";
@@ -10,9 +10,12 @@ import TokenNotification from "../../../components/TokenNotification/TokenNotifi
 import imageCustom from "../../../assets/images/custom2.jpg";
 import useWebsiteTitle from "../../../hooks/useWebsiteTitle";
 import styles from "./CustomDrink.module.css";
+import OptionsContext from "../../../context/optionsContext";
+import HiddenPriceIcon from "../../../components/HiddenPriceIcon/HiddenPriceIcon";
 
 export default function CustomDrink(props) {
   const [auth] = useAuth();
+  const { showPrices } = useContext(OptionsContext);
   const [drink, setDrink] = useState({
     type: "any",
     power: "any",
@@ -62,7 +65,7 @@ export default function CustomDrink(props) {
       setLoading(true);
       const items = {
         name: "Custom",
-        price: drink.price,
+        price: showPrices ? drink.price : "5",
         quantity: "1",
         status: "3",
         drinkId: "custom",
@@ -135,13 +138,15 @@ export default function CustomDrink(props) {
       <LoadingIcon />
     </div>
   ) : (
-    <main className={`container ${styles.page}`}>
+    <main className={styles.page}>
       <header className={styles.intro}>
         <div>
           <p className={styles.eyebrow}>DRINK NA ZAMÓWIENIE</p>
           <h1>Zaprojektuj własny smak.</h1>
           <p className={styles.introText}>
-            Podaj swoje preferencje, wybierz budżet i zostaw resztę barowi.
+            {showPrices
+              ? "Podaj swoje preferencje, wybierz budżet i zostaw resztę barowi."
+              : "Podaj swoje preferencje i zostaw resztę barowi."}
           </p>
         </div>
       </header>
@@ -182,7 +187,9 @@ export default function CustomDrink(props) {
             </div>
             <div>
               <span>Budżet</span>
-              <strong>{drink.price || "—"} zł</strong>
+              <strong aria-label={showPrices ? undefined : "Budżet ukryty"}>
+                {showPrices ? `${drink.price || "—"} zł` : <HiddenPriceIcon />}
+              </strong>
             </div>
           </div>
         </aside>
@@ -248,31 +255,35 @@ export default function CustomDrink(props) {
               />
             </div>
 
-            <div className={styles.budgetRow}>
-              <div>
-                <label htmlFor="custom-drink-price" className={styles.fieldLabel}>
-                  Budżet
-                </label>
-                <div className={styles.priceInput}>
-                  <input
-                    id="custom-drink-price"
-                    value={drink.price}
-                    onChange={(e) => handleInput(e.target.value, "price")}
-                    type="number"
-                    min="5"
-                    max="50"
-                    className="form-control"
-                  />
-                  <span>zł</span>
+            {showPrices && (
+              <>
+                <div className={styles.budgetRow}>
+                  <div>
+                    <label htmlFor="custom-drink-price" className={styles.fieldLabel}>
+                      Budżet
+                    </label>
+                    <div className={styles.priceInput}>
+                      <input
+                        id="custom-drink-price"
+                        value={drink.price}
+                        onChange={(e) => handleInput(e.target.value, "price")}
+                        type="number"
+                        min="5"
+                        max="50"
+                        className="form-control"
+                      />
+                      <span>zł</span>
+                    </div>
+                  </div>
+                  <p>Zakres: 5–50 zł</p>
                 </div>
-              </div>
-              <p>Zakres: 5–50 zł</p>
-            </div>
 
-            {(parseInt(drink.price) < 5 || drink.price === "NaN" || drink.price === "") && (
-              <p className={styles.priceError} role="alert">
-                Minimalna cena to 5 zł.
-              </p>
+                {(parseInt(drink.price) < 5 || drink.price === "NaN" || drink.price === "") && (
+                  <p className={styles.priceError} role="alert">
+                    Minimalna cena to 5 zł.
+                  </p>
+                )}
+              </>
             )}
 
             <div className={styles.orderStatus}>
@@ -298,7 +309,7 @@ export default function CustomDrink(props) {
             {auth && activeBill && activeBill.status === "1" && (
               <div className={styles.orderAction}>
                 <ModalNotificationButton
-                  disabled={parseInt(drink.price) < 5 || drink.price === "NaN" || drink.price === ""}
+                  disabled={showPrices && (parseInt(drink.price) < 5 || drink.price === "NaN" || drink.price === "")}
                   width="100"
                   buttonText="Zamów własnego drinka"
                   confirmation="Zamawiam"

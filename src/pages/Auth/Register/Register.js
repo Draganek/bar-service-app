@@ -54,6 +54,7 @@ export default function Register(props) {
       setAuth({
         email: res.data.email,
         token: res.data.idToken,
+        refreshToken: res.data.refreshToken,
         userId: res.data.localId,
         name: form.name.value,
       });

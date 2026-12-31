@@ -202,6 +202,7 @@ const BillService = () => {
     <div className={styles.orderActions}>
       {Number(order.status) === 3 && (
         <ModalNotificationButton
+          dialogClassName={styles.modalDialog}
           onConfirm={() => handleDrinkStatus(order.id, "0")}
           message={`Czy chcesz zaakceptować zamówienie ${order.name}?`}
           buttonText="Akceptuj"
@@ -213,6 +214,7 @@ const BillService = () => {
       {Number(order.status) === 0 && (
         <>
           <ModalNotificationButton
+            dialogClassName={styles.modalDialog}
             onConfirm={() => handleDrinkStatus(order.id, "1")}
             message="Czy chcesz potwierdzić wydanie drinka dla tego użytkownika?"
             buttonText="Wydaj"
@@ -220,6 +222,7 @@ const BillService = () => {
             small
           />
           <ModalNotificationButton
+            dialogClassName={styles.modalDialog}
             onConfirm={() => handleDrinkStatus(order.id, "2")}
             message="Czy na pewno chcesz anulować to zamówienie?"
             buttonText="Anuluj"
@@ -290,6 +293,7 @@ const BillService = () => {
               Number(bill.status) === 2 || Number(bill.status) === 3) && (
               Number(bill.status) === 2 ? (
                 <ModalNotificationButton
+                  dialogClassName={styles.modalDialog}
                   onConfirm={() => handleBill("1")}
                   buttonColor="primary"
                   message={`Czy chcesz otworzyć rachunek użytkownika "${bill.name}"?`}
@@ -297,6 +301,7 @@ const BillService = () => {
                 />
               ) : Number(bill.status) === 0 ? (
                 <ModalNotificationButton
+                  dialogClassName={styles.modalDialog}
                   onConfirm={() => handleBill("1")}
                   buttonColor="success"
                   message={`Czy chcesz wznowić zamknięty rachunek użytkownika "${bill.name}"?`}
@@ -304,6 +309,7 @@ const BillService = () => {
                 />
               ) : (
                 <ModalNotificationButton
+                  dialogClassName={styles.modalDialog}
                   onConfirm={closeBill}
                   buttonColor="warning"
                   message={`Czy chcesz zamknąć rachunek użytkownika "${bill.name}"?`}
@@ -447,6 +453,7 @@ const BillService = () => {
         onClose={() => setTokenInactive(false)}
       />
       <ModalNotification
+        dialogClassName={styles.modalDialog}
         showNotification={Boolean(customOrder)}
         onClose={() => setCustomOrder(null)}
         tittle="Szczegóły własnego drinka"

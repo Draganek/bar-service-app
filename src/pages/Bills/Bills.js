@@ -1,5 +1,5 @@
 import axios from "../../axios";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { objectToArrayWithId } from "../../helpers/objects";
 import useAuth from "../../hooks/useAuth";
@@ -7,6 +7,8 @@ import ActualDate from "../../components/ActualDate/ActualDate";
 import LoadingButton from "../../UI/LoadingButton/LoadingButton";
 import LoadingIcon from "../../UI/LoadingIcon/LoadingIcon";
 import TokenNotification from "../../components/TokenNotification/TokenNotification";
+import OptionsContext from "../../context/optionsContext";
+import HiddenPriceIcon from "../../components/HiddenPriceIcon/HiddenPriceIcon";
 import styles from "./Bills.module.css";
 
 const getBillStatus = (status) => {
@@ -51,6 +53,7 @@ const getBillTotal = (bill) => {
 export default function Bills() {
   const [loading, setLoading] = useState(true);
   const [auth] = useAuth();
+  const { showPrices } = useContext(OptionsContext);
   const [bills, setBills] = useState([]);
   const [error, setError] = useState("");
   const [tokenInactive, setTokenInactive] = useState(false);
@@ -135,9 +138,15 @@ export default function Bills() {
           </div>
           <div>
             <span>Kwota łączna</span>
-            <strong>
-              {total.toLocaleString("pl-PL")}
-              <small>zł</small>
+            <strong aria-label={showPrices ? undefined : "Kwota ukryta"}>
+              {showPrices ? (
+                <>
+                  {total.toLocaleString("pl-PL")}
+                  <small>zł</small>
+                </>
+              ) : (
+                <HiddenPriceIcon />
+              )}
             </strong>
           </div>
         </div>

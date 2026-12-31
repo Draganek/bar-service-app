@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import axios from "../../../axios";
 import useAuth from "../../../hooks/useAuth";
@@ -9,6 +9,8 @@ import { objectToArrayWithId } from "../../../helpers/objects";
 import TokenNotification from "../../../components/TokenNotification/TokenNotification";
 import { getDrinkImageUrl } from "../../../helpers/cloudinary";
 import styles from "./DrinkInfo.module.css";
+import OptionsContext from "../../../context/optionsContext";
+import HiddenPriceIcon from "../../../components/HiddenPriceIcon/HiddenPriceIcon";
 
 const methodLabels = {
   shake: "Shake",
@@ -112,6 +114,7 @@ function IngredientGroup({ title, items, showAmount, accessory = false }) {
 export default function DrinkInfo() {
   const { id } = useParams();
   const [auth] = useAuth();
+  const { showPrices } = useContext(OptionsContext);
   const [activeBill, setActiveBill] = useState(null);
   const [cocktail, setCocktail] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -294,7 +297,11 @@ export default function DrinkInfo() {
 
           <div className={styles.priceBlock}>
             <span>Cena</span>
-            <strong>{formatPrice(cocktail.price)} zł</strong>
+            <strong aria-label={showPrices ? undefined : "Cena ukryta"}>
+              {showPrices
+                ? `${formatPrice(cocktail.price)} zł`
+                : <HiddenPriceIcon />}
+            </strong>
           </div>
 
           <section className={styles.orderPanel}>
